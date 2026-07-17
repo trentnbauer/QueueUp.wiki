@@ -1,0 +1,55 @@
+# Configuration
+
+All configuration lives in `.env` (copy from `.env.example`, which is gitignored so your real values never get committed).
+
+## Core
+
+| Variable | Default | Notes |
+|---|---|---|
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | `squadqueue` / `changeme` / `squadqueue` | Only used by the local Postgres container - change the password before deploying anywhere real |
+| `DATABASE_URL` | — | Full Postgres connection string the server actually connects with |
+| `REDIS_URL` | — | Used for price-check caching and sessions |
+| `PORT` | `3000` | Port the API listens on |
+| `APP_BASE_URL` | `http://localhost:5173` | The web app's public URL - used for CORS and OAuth redirect construction |
+| `SESSION_SECRET` | — | Long random string signing session cookies. Generate one, don't leave the placeholder |
+| `TRUST_PROXY` | `true` | Whether to trust `X-Forwarded-For`/`X-Forwarded-Proto` from a reverse proxy in front of the container. See [Deployment](Deployment) for why this matters. Accepts `true`/`false`, a trusted hop count, or an IP/CIDR (comma-separated) to lock it to a known proxy |
+
+## Sign-in methods
+
+Configure one or more — the login screen shows a button for each one that's fully filled in. All are optional, but you need at least one unless `DEV_FAKE_AUTH=true`.
+
+| Variable | Notes |
+|---|---|
+| `OIDC_ISSUER_URL` / `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` / `OIDC_REDIRECT_URI` / `OIDC_SCOPES` | Any standards-compliant OIDC provider - Authelia, Keycloak, Authentik, etc. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` | OAuth client from [console.cloud.google.com](https://console.cloud.google.com/) → APIs & Services → Credentials |
+| `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` / `DISCORD_REDIRECT_URI` | Application from [discord.com/developers/applications](https://discord.com/developers/applications) → OAuth2 |
+| `STEAM_API_KEY` / `STEAM_REDIRECT_URI` | Key from [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) - Steam uses OpenID 2.0, not OAuth2, so there's no client id/secret. Steam accounts have no email; users signing in with Steam get a placeholder one |
+| `DEV_FAKE_AUTH` | `false` in any real deployment. When `true`, every request is signed in as a hardcoded dev user and **everyone is treated as admin** - never enable this outside local development |
+
+Each method's `*_REDIRECT_URI` must exactly match what's registered with that provider (swap `localhost:3000` for your real domain in production).
+
+## Administration
+
+| Variable | Notes |
+|---|---|
+| `ADMIN_EMAILS` | Comma-separated list of emails granted admin access. Re-checked on every login, so adding/removing an admin just means editing this and having them sign in again. Ignored (everyone is admin) when `DEV_FAKE_AUTH=true` |
+
+## Integrations
+
+| Variable | Notes |
+|---|---|
+| `GGDEALS_API_KEY` | Free key from your [gg.deals](https://gg.deals/api/) account settings. Used for live Steam pricing |
+| `GGDEALS_DEFAULT_REGION` | `us` by default - the region used for pricing when a user hasn't set their own currency/region preference |
+| `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` | Free Twitch developer app at [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) (Category: "Application Integration"). Used for game search, cover art, platform data, and Steam App ID lookups |
+
+Both `GGDEALS_API_KEY` and the IGDB credentials are optional as env vars — if left blank, an admin can instead set them as a database-stored fallback from the app's Settings panel (Integrations section). An env var, if set, always takes precedence over the DB-stored value.
+
+## Backups
+
+| Variable | Default | Notes |
+|---|---|---|
+| `DATA_DIR` | `./data` | Root directory bind-mounted for Postgres/Redis persistence - point a backup tool (Borg, etc.) here |
+
+## Reference
+
+`.env.example` in the repo root is the source of truth and includes inline comments for every one of these — this page is a reference, not a replacement for reading it.
