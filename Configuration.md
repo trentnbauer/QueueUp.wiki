@@ -50,6 +50,12 @@ Both `GGDEALS_API_KEY` and the IGDB credentials are optional as env vars — if 
 |---|---|---|
 | `DATA_DIR` | `./data` | Root directory bind-mounted for Postgres/Redis persistence - point a backup tool (Borg, etc.) here |
 
+## Production image
+
+| Variable | Default | Notes |
+|---|---|---|
+| `IMAGE_TAG` | `latest` | Which published image tag `docker-compose.prod.yml` pulls - see [Deployment](Deployment#pre-built-images) for the available tags and how to pin one |
+
 ## Reference
 
 `.env.example` in the repo root is the source of truth and includes inline comments for every one of these — this page is a reference, not a replacement for reading it.

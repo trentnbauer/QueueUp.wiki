@@ -14,7 +14,7 @@ This covers local development. For running the production Docker stack instead, 
 
 ```sh
 git clone <your-fork-or-clone-url>
-cd SquadQueue
+cd QueueUp
 cp .env.example .env
 ```
 

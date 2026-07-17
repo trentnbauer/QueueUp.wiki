@@ -3,10 +3,10 @@
 ## Production stack
 
 ```sh
-docker compose --env-file .env -f docker-compose.prod.yml up -d --build
+docker compose --env-file .env -f docker-compose.prod.yml up -d
 ```
 
-This builds and runs a single `server` container (serving both the API and the built frontend) alongside Postgres and Redis, all wired from the same `.env` — see [Configuration](Configuration) for every variable it needs. On first boot the container runs `prisma db push` automatically to sync the database schema.
+This pulls the pre-built `server` image (serving both the API and the built frontend) from `ghcr.io/trentnbauer/queueup` and runs it alongside Postgres and Redis, all wired from the same `.env` — see [Configuration](Configuration) for every variable it needs. On first boot the container runs `prisma db push` automatically to sync the database schema. Nothing is built locally - see [Pre-built images](#pre-built-images) below for where the image comes from and how to pin a specific one.
 
 The image itself has a built-in health check (`HEALTHCHECK` in `docker/Dockerfile.server`, hitting `/healthz`, which verifies both Postgres and Redis connectivity — not just that the process is alive) — `docker ps` will show `healthy`/`unhealthy` once the container's had time to start, and `docker-compose.prod.yml` also gates `server` behind Postgres/Redis's own health checks so it doesn't start against a database that isn't ready yet.
 
@@ -25,7 +25,15 @@ Postgres and Redis data are bind-mounted to `./data/postgres` and `./data/redis`
 
 ## Pre-built images
 
-A GitHub Actions workflow (`.github/workflows/build-docker-image.yml`) builds and pushes multi-arch (`linux/amd64`, `linux/arm64`) images to `ghcr.io/trentnbauer/squadqueue`, tagged `latest` and by short commit SHA, capped at once per 24h when there are new commits. **This workflow is currently disabled** (see the `if: false` guard on its first job) — building locally via `--build` above is the supported path for now.
+A GitHub Actions workflow (`.github/workflows/build-docker-image.yml`) builds and pushes multi-arch (`linux/amd64`, `linux/arm64`) images to `ghcr.io/trentnbauer/queueup`, capped at once per 24h via `schedule` (only actually builds/pushes if there are new commits since the last build) plus `workflow_dispatch` for an on-demand rebuild. Each build gets three tags:
+
+- `latest` — always the most recent build
+- `sha-<short-commit>` — the exact source commit
+- `build-<N>` — the workflow run's number; monotonically increasing but not gap-free (a scheduled run with nothing new to publish is skipped rather than reusing the previous number)
+
+To pin a specific build instead of always tracking `latest`, set `IMAGE_TAG` in `.env` to any of the tags above (e.g. `IMAGE_TAG=build-42`).
+
+The running app reports exactly which build it is - `GET /api/version` (no auth required) returns `{"version": "build-<N>", "sha": "<full commit sha>"}`, and the same is shown in the web UI's footer, linked to that commit on GitHub.
 
 ## Health check details
 

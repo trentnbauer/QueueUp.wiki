@@ -10,7 +10,7 @@ A game can be moved between the Personal Shelf and a room (or between two rooms 
 
 ## Adding games
 
-Games are found via IGDB search (scoped to the room's platform, or your owned platforms on the Personal Shelf) or by pasting a gg.deals link directly. Adding a Steam game you already own is also possible in bulk via **Import Steam Library** (Profile Settings, only available if signed in with Steam) — it pulls your most-played titles and skips anything already on your shelf.
+Games are found via IGDB search (scoped to the room's platform, or your owned platforms on the Personal Shelf) or by pasting a gg.deals link directly. Adding a Steam game you already own is also possible in bulk via the **Import Steam Library** tile on the Personal Shelf — it pulls your most-played titles (most-played-first, in batches, so re-running it works through a large library over several runs) and skips anything already on your shelf. Available to everyone, not just Steam sign-in users: signing in another way (Discord, Google, OIDC) shows a "Link Steam Account" prompt that starts Steam sign-in just to link the account, then runs the import automatically once it succeeds.
 
 Duplicate protection is scoped per list: the same game can exist once on your shelf and once in a room without conflict, but not twice in the same list.
 
@@ -30,11 +30,13 @@ Each game card shows a "squad votes" heatmap — every voter's avatar next to th
 
 ## Game status
 
-A game is always in one of three states: **Backlog** (not started), **Playing** (currently being played), or **Done**. Status is changed by clicking the status badge on a card, which cycles Backlog → Playing → Done → Backlog. Admins can bulk-archive Done games older than 90 days (hidden from normal views, not deleted).
+A game is always in one of three states: **Backlog** (not started), **Playing** (currently being played), or **Done**. Clicking anywhere on a card that isn't another control (a link, button, vote, etc.) opens a menu to jump directly to any status, rather than cycling through them one click at a time. Playing shows a full-width banner across the card (replacing the price/purchase info, which isn't relevant once you're already playing it); Done shows a diagonal "Beaten" ribbon over the cover art. Admins can bulk-archive Done games older than 90 days (hidden from normal views, not deleted).
 
 ## Pricing
 
 Games with a Steam app ID get live pricing from gg.deals: current price, an all-time-low price, and a "last refreshed" timestamp. Pricing is fetched per-user currency/region (set once at onboarding, changeable later) and cached in Redis to avoid hammering the gg.deals API. A manual refresh button re-checks a single game's price on demand, rate-limited per game to prevent abuse.
+
+You can also set a target price to alert at - once the price drops to or below it, a notification fires (room-wide for a room game, just to you for a Personal Shelf game) and the target clears automatically so it doesn't re-fire on every later page load.
 
 ## Spin the Wheel
 
@@ -48,15 +50,19 @@ Three roles per room member: **Room Master** (one per room; can rename/re-platfo
 
 ## Co-op and room-size warnings
 
-If a game's known max co-op player count is lower than the room's current member count, its card shows a warning. Separately, since SquadQueue is meant for a small fixed squad (not an open community), a room shows a banner once it grows past 4 members.
+If a game's known max co-op player count is lower than the room's current member count, its card shows a warning. Separately, since QueueUp is meant for a small fixed squad (not an open community), a room shows a banner once it grows past 4 members.
 
 ## Notifications
 
-Room activity — games added, members joining, room renames/platform changes, ownership transfers, and room deletion — is logged and surfaced two ways: a badge on the "SQ" button (top-left) with a dropdown feed, and a dot on the affected room's icon in the sidebar. Unread state is tracked per member per room; a member's own actions don't count against their own badge. Room deletion is the one event with no room left to attach a notification to, so it's delivered directly to each former member instead.
+Room activity — games added, members joining, room renames/platform changes, ownership transfers, and room deletion — is logged and surfaced two ways: a badge on the "QU" button (top-left) with a dropdown feed - which also has a "Dismiss all" action to clear it immediately instead of waiting for the flyout to close, and a dot on the affected room's icon in the sidebar. Unread state is tracked per member per room; a member's own actions don't count against their own badge. Room deletion is the one event with no room left to attach a notification to, so it's delivered directly to each former member instead.
 
 ## Attribution
 
-Every game card shows who added it (avatar + name), and the squad-votes heatmap shows who voted what — SquadQueue leans into "who did what" being visible rather than anonymous, since it's built for a friend group, not strangers.
+Every game card shows who added it (avatar + name), and the squad-votes heatmap shows who voted what — QueueUp leans into "who did what" being visible rather than anonymous, since it's built for a friend group, not strangers.
+
+## Dark / light mode
+
+Toggleable from the profile menu; persists across sessions.
 
 ## Sign-in
 
