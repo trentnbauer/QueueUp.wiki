@@ -47,7 +47,14 @@ Each method's `*_REDIRECT_URI` must exactly match what's registered with that pr
 
 ## Backups
 
-There's no automated backup mechanism built in — Postgres and Redis data live in named Docker volumes (`postgres`, `redis` in `docker-compose.prod.yml`), not a host-mounted directory. Back them up however you'd back up any Docker volume: a scheduled `pg_dump` via `docker compose exec postgres pg_dump ...` is the simplest reliable option for Postgres (Redis here is just a cache/session store, not worth backing up on its own). An earlier version of this stack ran a dedicated `backup` container doing exactly that on a schedule; it was removed as the compose file was simplified, so set up your own equivalent if you need one.
+`docker-compose.prod.yml` runs a dedicated `backup` service alongside Postgres/Redis: a plain shell loop (`docker/backup-entrypoint.sh`, reusing the `postgres:18-alpine` image so `pg_dump` always matches the server's major version) that dumps the database on an interval, gzips it, and prunes old dumps.
+
+| Variable | Default | Notes |
+|---|---|---|
+| `BACKUP_INTERVAL_HOURS` | `24` | How often a dump runs |
+| `BACKUP_RETENTION_COUNT` | `14` | How many of the newest dumps to keep per database name; older ones are deleted each rotation |
+
+Dumps land in `${DATA_DIR:-./data}/backups` on the host (same named-volume-per-directory pattern as Postgres/Redis's own data) as `<db-name>-<UTC timestamp>.sql.gz`. A dump is written to a temp file and only gzipped/renamed on success, so a run that dies partway (disk full, container killed mid-dump) can't be mistaken for a valid backup or picked up by rotation. Redis isn't backed up — it's only a cache/session store here, not worth it on its own.
 
 ## Production image
 

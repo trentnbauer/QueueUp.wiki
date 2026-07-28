@@ -21,19 +21,20 @@ Only set `TRUST_PROXY=false` if this container is exposed directly with nothing 
 
 ## Backups
 
-Postgres and Redis data live in named Docker volumes (`postgres`, `redis`), not a host-mounted directory — there's no built-in automated backup job. See [Configuration](Configuration#backups) for how to back up the named volumes yourself (a scheduled `pg_dump` inside the `postgres` container is the simplest option).
+A `backup` service in `docker-compose.prod.yml` dumps Postgres on a schedule and prunes old dumps automatically — see [Configuration](Configuration#backups) for the interval/retention env vars and where the dumps land. Redis isn't backed up (cache/session store only).
 
 ## Pre-built images
 
-A GitHub Actions workflow (`.github/workflows/build-docker-image.yml`) builds and pushes multi-arch (`linux/amd64`, `linux/arm64`) images to `ghcr.io/trentnbauer/queueup`, capped at once per 24h via `schedule` (only actually builds/pushes if there are new commits since the last build) plus `workflow_dispatch` for an on-demand rebuild. Each build gets three tags:
+A GitHub Actions workflow (`.github/workflows/build-docker-image.yml`) builds and pushes multi-arch (`linux/amd64`, `linux/arm64`) images to `ghcr.io/trentnbauer/queueup`, capped at once per 24h via `schedule` (only actually builds/pushes if there are new commits since the last build) plus `workflow_dispatch` for an on-demand rebuild. Each build gets real `major.minor.patch` semver, computed from Conventional Commits prefixes on every commit since the last build (any `!`/`BREAKING CHANGE:` bumps major, `feat:` bumps minor, anything else is a patch — highest tier across the range wins), plus the usual rolling tags built from it:
 
 - `latest` — always the most recent build
 - `sha-<short-commit>` — the exact source commit
-- `build-<N>` — the workflow run's number; monotonically increasing but not gap-free (a scheduled run with nothing new to publish is skipped rather than reusing the previous number)
+- `<major>.<minor>.<patch>` (e.g. `2.1.3`) — this exact build, tagged permanently as a git tag too (`v2.1.3`) so the next build knows what to bump from
+- `<major>` / `<major>.<minor>` (e.g. `2` / `2.1`) — rolling tags, repointed to the latest build within that major/minor
 
-To pin a specific build instead of always tracking `latest`, set `IMAGE_TAG` in `.env` to any of the tags above (e.g. `IMAGE_TAG=build-42`).
+To pin a specific build instead of always tracking `latest`, set `IMAGE_TAG` in `.env` to any of the tags above (e.g. `IMAGE_TAG=2.1.3`).
 
-The running app reports exactly which build it is - `GET /api/version` (no auth required) returns `{"version": "build-<N>", "sha": "<full commit sha>"}`, and the same is shown in the web UI's footer, linked to that commit on GitHub.
+The running app reports exactly which build it is - `GET /api/version` (no auth required) returns `{"version": "v<major.minor.patch>", "sha": "<full commit sha>"}`, and the same is shown in the web UI's footer, linked to that commit on GitHub.
 
 ## Health check details
 
