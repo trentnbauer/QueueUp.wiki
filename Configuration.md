@@ -38,17 +38,16 @@ Each method's `*_REDIRECT_URI` must exactly match what's registered with that pr
 
 | Variable | Notes |
 |---|---|
-| `GGDEALS_API_KEY` | Free key from your [gg.deals](https://gg.deals/api/) account settings. Used for live Steam pricing |
+| `GGDEALS_API_KEY` | Free key from your [gg.deals](https://gg.deals/api/) account settings. Used for live Steam (PC-only) pricing - see [Features](Features#pricing) for why a non-PC room never shows a gg.deals price regardless of this key |
 | `GGDEALS_DEFAULT_REGION` | `us` by default - the region used for pricing when a user hasn't set their own currency/region preference |
 | `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` | Free Twitch developer app at [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) (Category: "Application Integration"). Used for game search, cover art, platform data, and Steam App ID lookups |
+| `SCANDEX_API_KEY` | Free (during launch) access token from [scandex.gamery.app](https://scandex.gamery.app) - a third-party barcode-to-IGDB lookup used by Add Game's camera-scan option (scan a physical game's box to add it - Personal Shelf only). Fully optional: unlike the other integrations here, the rest of the app works fine without it - an unset key just disables the scan button, normal search is unaffected |
 
-Both `GGDEALS_API_KEY` and the IGDB credentials are optional as env vars — if left blank, an admin can instead set them as a database-stored fallback from the app's Settings panel (Integrations section). An env var, if set, always takes precedence over the DB-stored value.
+`GGDEALS_API_KEY`, the IGDB credentials, and `SCANDEX_API_KEY` are all optional as env vars — if left blank, an admin can instead set them as a database-stored fallback from the app's Settings panel (Integrations section). An env var, if set, always takes precedence over the DB-stored value.
 
 ## Backups
 
-| Variable | Default | Notes |
-|---|---|---|
-| `DATA_DIR` | `./data` | Root directory bind-mounted for Postgres/Redis persistence - point a backup tool (Borg, etc.) here |
+There's no automated backup mechanism built in — Postgres and Redis data live in named Docker volumes (`postgres`, `redis` in `docker-compose.prod.yml`), not a host-mounted directory. Back them up however you'd back up any Docker volume: a scheduled `pg_dump` via `docker compose exec postgres pg_dump ...` is the simplest reliable option for Postgres (Redis here is just a cache/session store, not worth backing up on its own). An earlier version of this stack ran a dedicated `backup` container doing exactly that on a schedule; it was removed as the compose file was simplified, so set up your own equivalent if you need one.
 
 ## Production image
 

@@ -11,8 +11,10 @@
 ```
 packages/shared/   # Types and constants shared by server and web (Game, Room, VOTE_SCALE, ...)
 server/            # Fastify API
-  src/routes/       # One file per resource: rooms, games, notifications, admin, auth, health
-  src/services/     # Business logic - roomAccess, gameIntake, notifications, pricing, IGDB client, ...
+  src/routes/       # One file per resource: rooms, games, gameSuggestions, tags, notifications, admin, auth, health, version
+  src/services/     # Business logic - roomAccess, gameIntake, gameOwnership, notifications, pricing, barcodeService, IGDB client, ...
+  src/jobs/         # Scheduled work - priceAlertJob (periodic price/ATL check against target prices)
+  src/config/       # Zod-validated env parsing (env.ts) + the env-var-or-DB-setting resolver
   src/db/           # Prisma schema + client
   src/plugins/      # Fastify plugins - auth, session
 web/                # React app
@@ -28,7 +30,15 @@ docker/             # Dockerfile + entrypoint (the compose files live at the rep
 
 ## Data model (high level)
 
-`User` → `RoomMember` (join table with a `role`) → `Room`. A `Game` belongs to either a `Room` (via `roomId`) or a user's Personal Shelf (`roomId: null`, scoped by `addedBy` instead) — never both, and the same `igdbId` can't appear twice in the same scope. `Vote` is a per-(game, user) row on a 1-5 scale. `Notification` rows are either room-scoped (shared by every current member, read-state tracked via a `notificationsReadAt` cursor on `RoomMember`) or addressed directly to one recipient (used only when the room itself no longer exists, i.e. room deletion). `AdminAuditLog` is an append-only trail of destructive admin actions, kept even if the acting admin's account is later deleted.
+**Identity**: `User` is the root identity (one row per sign-in, `oidcSub` unique). A user can link additional OAuth providers via `LinkedIdentity` (Steam is the exception — linking Steam writes `User.steamId64` instead, so the pre-existing Steam-import path didn't need to change). `GameOwnership` and `AchievementCompletion` are both keyed by `(userId, igdbId)` rather than a specific `Game` row — ownership and "100%'d before" are facts about the user and the *title*, not about any one shelf/room listing of it, so they apply everywhere that igdbId shows up. `GameOwnership.platforms` (a `RoomPlatform[]`) scopes which platform(s) an ownership claim covers, so owning a title on Switch doesn't mark it owned in a PC room; an empty array means "platform unknown" (every pre-existing row, from before this field existed) and is treated as owned everywhere, for backward compatibility.
+
+**Rooms**: `User` → `RoomMember` (join row carrying a `RoomRole` — `room_master` / `moderator` / `member` — plus a `notificationsReadAt` cursor for that member's unread count) → `Room`. A `Room` is scoped to one `RoomPlatform` (pc, xbox_360/one/series, ps3/4/5, switch/switch2), can be invite-only or public (`isPublic`, joinable without a code), can require suggestion-approval for plain Members (`requireGameApproval`, see `GameSuggestion` below), has an optional Discord webhook for one-way notification egress, a dollar threshold for Spin the Wheel/Ranked Queue's "or it's cheap enough" candidate pool (`spinOwnershipMaxPrice`), and a `spinWheelTheme` (slot/crate/card_flip/roulette/random).
+
+**Games**: A `Game` belongs to either a `Room` (`roomId` set) or a user's Personal Shelf (`roomId: null`, scoped by `addedBy`) — never both, and the same `igdbId` can't appear twice in the same scope. `status` is one of seven `GameStatus` values: `backlog`, `playing`, `done`, `dropped` (bounced off, kept separate from `done` so it doesn't pollute completion stats), `wishlist` (not yet owned, tracked so price/ATL alerts are useful pre-purchase), `replay` (beaten before, queued again), and `play_next` (a deliberate "up next" pick, shown in the same strip as `playing`). A game can point at a `prerequisiteGameId` (organizational "play this first," not enforced at write time) and/or a `baseGameId` (structural DLC-to-base-game link, auto-created at intake). `PlayLog` gives status transitions their own history — a dated `startedAt`/`finishedAt` entry per playthrough attempt, since `status` alone has no memory and a Replay used to silently overwrite it. `GameSuggestion` is a lightweight pending-approval row (its own table, not a `GameStatus` value) for rooms with `requireGameApproval` on; approving one creates the real `Game` via the normal intake path. `Tag`/`GameTag` is a per-user many-to-many label layered on top of status — personal filing, not visible to other room members even on a shared room game.
+
+**Voting & activity**: `Vote` is a per-(game, user) row, 1-5, enforced by both the API and a DB-level CHECK constraint applied at boot (Prisma's schema DSL has no CHECK support). `Notification` rows are either room-scoped (shared feed, read state via `RoomMember.notificationsReadAt`) or addressed directly to one `recipientId` (used only when the room itself no longer exists, i.e. deletion), for one of several `NotificationType`s (game/member/room-change events, `price_drop`, `game_suggested`).
+
+**Admin**: `AdminAuditLog` is an append-only trail of destructive admin actions (actor/target snapshotted as labels so an entry survives account deletion). `AppSetting` is a plain key-value fallback store for admin-configurable integration credentials (gg.deals/IGDB/ScanDex keys) left unset as env vars.
 
 ## A few deliberate design decisions
 
