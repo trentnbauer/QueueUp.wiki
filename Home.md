@@ -7,7 +7,7 @@ This wiki covers the app itself: what it does, how it's put together, and how to
 ## Pages
 
 - **[Features](Features)** — Personal Shelf vs. Communal Rooms, voting, pricing, room roles, notifications, Spin the Wheel, and everything else the app does today
-- **[Getting Started](Getting-Started)** — local development setup, from a fresh clone to a running app
+- **[Getting Started](GettingStarted)** — local development setup, from a fresh clone to a running app
 - **[Configuration](Configuration)** — every environment variable, what it's for, and which ones are required
 - **[Deployment](Deployment)** — running the production Docker stack, including reverse proxy setup
 - **[Architecture](Architecture)** — the monorepo layout, the stack, and a few of the bigger design decisions

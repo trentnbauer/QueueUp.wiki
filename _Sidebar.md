@@ -1,7 +1,7 @@
 **[Home](Home)**
 
 - [Features](Features)
-- [Getting Started](Getting-Started)
+- [Getting Started](GettingStarted)
 - [Configuration](Configuration)
 - [Deployment](Deployment)
 - [Architecture](Architecture)
