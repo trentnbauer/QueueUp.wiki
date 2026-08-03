@@ -11,6 +11,7 @@ All configuration lives in `.env` (copy from `.env.example`, which is gitignored
 | `REDIS_URL` | — | Used for price-check caching and sessions |
 | `PORT` | `3000` | Port the API listens on |
 | `APP_BASE_URL` | `http://localhost:5173` | The web app's public URL - used for CORS and OAuth redirect construction |
+| `BASE_PATH` | — (root hosting) | Serves the whole app under a path prefix instead of domain root - e.g. `mydomain.com/queueup`. Optional, defaults to root hosting; accepts `queueup`, `/queueup`, or `/queueup/` (all normalize the same way). Works against the published image with no rebuild - see [Deployment](Deployment#hosting-on-a-sub-path) |
 | `SESSION_SECRET` | — | Long random string signing session cookies. Generate one, don't leave the placeholder |
 | `TRUST_PROXY` | `true` | Whether to trust `X-Forwarded-For`/`X-Forwarded-Proto` from a reverse proxy in front of the container. See [Deployment](Deployment) for why this matters. Accepts `true`/`false`, a trusted hop count, or an IP/CIDR (comma-separated) to lock it to a known proxy |
 

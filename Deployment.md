@@ -19,6 +19,12 @@ Most self-hosted setups put something in front of this container — a Cloudflar
 
 Only set `TRUST_PROXY=false` if this container is exposed directly with nothing in front of it (those headers are otherwise attacker-controllable). Whichever proxy you use, make sure `APP_BASE_URL` and each configured sign-in method's `*_REDIRECT_URI` point at your real public HTTPS domain, not `localhost`.
 
+## Hosting on a sub-path
+
+By default QueueUp expects its own domain or subdomain. If you'd rather run several apps off one domain - e.g. `mydomain.com/queueup` alongside other services - set `BASE_PATH` (see [Configuration](Configuration)) and update `APP_BASE_URL` to include the same path (e.g. `APP_BASE_URL=https://mydomain.com/queueup`, `BASE_PATH=/queueup`). The container is fully self-contained about which path it answers on, so your reverse proxy just needs a plain pass-through to it - no path-rewriting rule required, unlike some other self-hosted apps. This works against the published image directly; no rebuild needed. A mismatch between `APP_BASE_URL`'s path and `BASE_PATH` is logged as a warning at container startup (sign-in redirects would land on the wrong path) but won't stop it from starting.
+
+`BASE_PATH` defaults to unset (root hosting) and is a complete no-op in that case - existing deployments are unaffected by upgrading.
+
 ## Backups
 
 A `backup` service in `docker-compose.prod.yml` dumps Postgres on a schedule and prunes old dumps automatically — see [Configuration](Configuration#backups) for the interval/retention env vars and where the dumps land. Redis isn't backed up (cache/session store only).
