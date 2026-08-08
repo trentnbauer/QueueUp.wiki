@@ -14,6 +14,7 @@ All configuration lives in `.env` (copy from `.env.example`, which is gitignored
 | `BASE_PATH` | — (root hosting) | Serves the whole app under a path prefix instead of domain root - e.g. `mydomain.com/queueup`. Optional, defaults to root hosting; accepts `queueup`, `/queueup`, or `/queueup/` (all normalize the same way). Works against the published image with no rebuild - see [Deployment](Deployment#hosting-on-a-sub-path) |
 | `SESSION_SECRET` | — | Long random string signing session cookies. Generate one, don't leave the placeholder |
 | `TRUST_PROXY` | `true` | Whether to trust `X-Forwarded-For`/`X-Forwarded-Proto` from a reverse proxy in front of the container. See [Deployment](Deployment) for why this matters. Accepts `true`/`false`, a trusted hop count, or an IP/CIDR (comma-separated) to lock it to a known proxy |
+| `ALLOW_DESTRUCTIVE_SCHEMA_PUSH` | unset | Container start runs `prisma db push` to sync the schema; a change `prisma db push` can't apply non-destructively (e.g. it can't tell a column rename from a drop+add) makes the container refuse to start rather than risk silent data loss. Set to `true` for exactly the one boot where you've reviewed the change and want it applied, then unset it again |
 
 ## Sign-in methods
 
@@ -45,6 +46,12 @@ Each method's `*_REDIRECT_URI` must exactly match what's registered with that pr
 | `SCANDEX_API_KEY` | Free (during launch) access token from [scandex.gamery.app](https://scandex.gamery.app) - a third-party barcode-to-IGDB lookup used by Add Game's camera-scan option (scan a physical game's box to add it - Personal Shelf only). Fully optional: unlike the other integrations here, the rest of the app works fine without it - an unset key just disables the scan button, normal search is unaffected |
 
 `GGDEALS_API_KEY`, the IGDB credentials, and `SCANDEX_API_KEY` are all optional as env vars — if left blank, an admin can instead set them as a database-stored fallback from the app's Settings panel (Integrations section). An env var, if set, always takes precedence over the DB-stored value.
+
+## Steam playtime tracking
+
+| Variable | Default | Notes |
+|---|---|---|
+| `PLAYTIME_TRACKING_ENABLED` | `false` | Requires `STEAM_API_KEY` above. When `true`, QueueUp polls each Steam-linked member's playtime every few hours and nudges them to mark a game Playing or Beaten based on it, on the Personal Shelf. Only works for a Steam account whose games list is public in their Steam privacy settings — a private profile just returns nothing, silently |
 
 ## Backups
 
