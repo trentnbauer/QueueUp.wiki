@@ -52,11 +52,10 @@ docker/             # Dockerfile + entrypoints (the compose files live at the re
 
 **Games**: A `Game` belongs to either a `Room` (`roomId` set) or a user's Personal Shelf (`roomId: null`, scoped by `addedBy`) - never both, and the same `igdbId` can't appear twice in the same list (enforced by partial unique indexes). `status` is one of eight `GameStatus` values: `wishlist`, `backlog`, `play_next`, `playing`, `done` (Beaten), `replay`, `dropped` and `wont_play`. A game also carries:
 - `prerequisiteGameId` ("play after") and `baseGameId` (DLC → base game)
-- a review (`reviewArt`/`Gameplay`/`Story`/`Sound`, `reviewNote`)
 - `hiddenFromOthers`, `sensitiveContent` (adult-tagged on IGDB), `releaseAlert`
 - pricing fields (Steam App ID, target price, manual price)
 
-`PlayLog` records each playthrough's start and finish. `GameSuggestion` is a pending-approval row for rooms with approval on. `Tag`/`GameTag` are personal labels.
+`GameReview` holds reviews, one row per (game, person), so every member of a room keeps their own. `PlayLog` records each playthrough's start and finish. `GameSuggestion` is a pending-approval row for rooms with approval on. `Tag`/`GameTag` are personal labels.
 
 **Imports and playtime**: `PlaytimeSnapshot` (Steam) and `PlaynitePlaytimeSnapshot` drive the "mark as Playing/Beaten" nudges. `PlayniteCompletionSuggestion` holds Beaten suggestions from Playnite. `PendingLibraryImport` is a synced title that couldn't be matched (it can be dismissed and restored). `TitleMatchAlias` caches title → game matches: exact IGDB matches are shared by everyone, and a person's manual matches are stored under their own source so they only affect their own imports.
 
@@ -68,6 +67,9 @@ docker/             # Dockerfile + entrypoints (the compose files live at the re
 
 - **Schema sync via `prisma db push`, not migrations.** The container applies `schema.prisma` on every start. Anything `db push` can't prove is safe stops the container until you allow it once with `ALLOW_DESTRUCTIVE_SCHEMA_PUSH=true` (see [Deployment](Deployment#upgrading-and-schema-changes)).
 - **Backups are done by the app, not `pg_dump`.** `pg_dump` has to match the Postgres server's major version and the app image has no Postgres client, so the backup job reads every table with `json_agg` and restores with `json_populate_recordset`. Postgres does all the type handling, and new tables and columns are included without any change to the backup code. The job checks the cron schedule once a minute, so schedule changes need no restart.
+- **One-off data fixes run at boot.** Alongside `prisma db push`, the server runs small idempotent data migrations on start (e.g. moving reviews into `GameReview`). Ones that must only ever run once leave a marker row in `AppSetting`. A failure is logged, not fatal.
+- **The Cloudflare Tunnel is a supervised child process.** With a tunnel token set, the server spawns the bundled `cloudflared`, reads its log lines for connection state and errors (shown in Administrator settings), restarts it with backoff if it exits, and stops it on shutdown or when the token is cleared.
+- **The sign-in captcha fails closed.** With Turnstile configured, `/auth/<provider>/login` verifies the token with Cloudflare before redirecting to the provider; if Cloudflare can't be reached, sign-in is refused rather than let through.
 - **Redis failures fail fast, not slow.** Redis backs sessions and caches, so a hung connection would stall every request. The client has a command timeout, and the rate limiter skips its check if Redis errors rather than blocking all traffic.
 - **IGDB for identity, gg.deals for price.** Search, covers, platforms, trailers and Steam App ID lookup come from IGDB; gg.deals' API is queried only once a Steam App ID is known. Nothing scrapes gg.deals' website.
 - **Two separate auth paths.** The web app uses a cookie session (`SameSite=Lax`, `HttpOnly`); `/api/v1` uses bearer API keys only. A key can't reach a cookie route and a session can't reach `/api/v1`. Every sign-in flow, including Steam's, is tied to the browser session that started it.

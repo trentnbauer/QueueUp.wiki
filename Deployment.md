@@ -6,6 +6,8 @@
 docker compose --env-file .env -f docker-compose.prod.yml up -d
 ```
 
+Start from one of the example env files (`.env.minimal.example`, `.env.recommended.example`, or the full `.env.example` - see [Configuration](Configuration)). The compose file sets `DATABASE_URL`, `REDIS_URL`, `PORT` and `BACKUP_DIR` itself.
+
 This pulls the pre-built `app` image (serving both the API and the built frontend) from `ghcr.io/trentnbauer/queueup` and runs it alongside Postgres and Redis, all wired from the same `.env` — see [Configuration](Configuration) for every variable it needs. Postgres/Redis data live in named Docker volumes (not a host-mounted directory), so a fresh `docker compose up` after cloning doesn't need a `data/` folder set up first. On first boot the container runs `prisma db push` automatically to sync the database schema. Nothing is built locally - see [Pre-built images](#pre-built-images) below for where the image comes from and how to pin a specific one.
 
 The image itself has a built-in health check (`HEALTHCHECK` in `docker/Dockerfile.server`, hitting `/healthz`, which verifies both Postgres and Redis connectivity — not just that the process is alive) — `docker ps` will show `healthy`/`unhealthy` once the container's had time to start, and `docker-compose.prod.yml` also gates `app` behind Postgres/Redis's own health checks so it doesn't start against a database that isn't ready yet.
@@ -18,6 +20,16 @@ Most self-hosted setups put something in front of this container — a Cloudflar
 - **Rate limiting** buckets requests by client IP — without `TRUST_PROXY`, every request looks like it comes from the proxy's own IP, so all your users would share one rate-limit bucket.
 
 Only set `TRUST_PROXY=false` if this container is exposed directly with nothing in front of it (those headers are otherwise attacker-controllable). Whichever proxy you use, make sure `APP_BASE_URL` points at your real public HTTPS domain, not `localhost`, and register `https://<your domain>/auth/<provider>/callback` with each sign-in provider (the `*_REDIRECT_URI` variables default to that, so they can stay unset).
+
+## Built-in Cloudflare Tunnel
+
+Instead of opening a port or running a separate reverse proxy, QueueUp can connect to Cloudflare itself. The image ships Cloudflare's `cloudflared`, and the server runs it whenever a tunnel token is set:
+
+1. In [Cloudflare Zero Trust](https://one.dash.cloudflare.com/) → Networks → Tunnels, create a tunnel (cloudflared type) and copy its token.
+2. Give the tunnel a public hostname (e.g. `queueup.example.com`) whose service is `http://localhost:3000`.
+3. Set `CLOUDFLARE_TUNNEL_TOKEN` in `.env`, or paste the token into **Administrator settings → Cloudflare Tunnel**, which applies straight away with no restart. Set `APP_BASE_URL` to `https://queueup.example.com`.
+
+Administrator settings shows whether the tunnel is connected, how many connections it holds, and `cloudflared`'s last error if it isn't. If `cloudflared` exits, the server restarts it (after 5 seconds, doubling up to 5 minutes). The token is passed to `cloudflared` through its environment, not its command line. If QueueUp is only reached through the tunnel, you can remove the `ports:` mapping from `docker-compose.prod.yml`. With the default `TRUST_PROXY=true`, the real visitor IP still comes through for rate limiting and the sign-in captcha.
 
 ## Hosting on a sub-path
 
@@ -46,6 +58,8 @@ A GitHub Actions workflow (`.github/workflows/build-docker-image.yml`) builds an
 - `<major>.<minor>.<patch>` (e.g. `2.1.3`) — this exact build, tagged permanently as a git tag too (`v2.1.3`) so the next build knows what to bump from
 - `<major>` / `<major>.<minor>` (e.g. `2` / `2.1`) — rolling tags, repointed to the latest build within that major/minor
 - `dev` / `dev-<short-commit>` — built from `main` on every merge (`.github/workflows/build-docker-image-dev.yml`). Not a tested release; useful for trying a fix before the next daily build
+
+The in-app **What's new** list is generated at build time from merged pull requests, grouped by the release each one shipped in ("Updated to v1.5.1"). The release workflow labels changes since the last release with the version it's publishing.
 
 To pin a specific build instead of always tracking `latest`, set `IMAGE_TAG` in `.env` to any of the tags above (e.g. `IMAGE_TAG=2.1.3`).
 

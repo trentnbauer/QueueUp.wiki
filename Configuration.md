@@ -1,6 +1,14 @@
 # Configuration
 
-All configuration lives in `.env` (copy from `.env.example`, which is gitignored so your real values never get committed).
+All configuration lives in `.env`, which is gitignored so your real values never get committed. The repo has three starting points:
+
+| File | Use it for |
+|---|---|
+| `.env.minimal.example` | Just what's needed to run with `docker-compose.prod.yml`: Postgres password, `APP_BASE_URL`, `SESSION_SECRET`, `ADMIN_EMAILS`, one sign-in method and IGDB |
+| `.env.recommended.example` | The minimum plus Google/Steam sign-in, gg.deals prices, the Turnstile captcha and the Cloudflare Tunnel |
+| `.env.example` | The full reference: every setting with an explanation. Its values are set up for local development |
+
+Copy one to `.env` and fill it in. A test in the repo fails if a setting the server reads is missing from `.env.example`, so it stays complete.
 
 ## Core
 
@@ -15,6 +23,8 @@ All configuration lives in `.env` (copy from `.env.example`, which is gitignored
 | `SESSION_SECRET` | — | Random string of **at least 32 characters** signing session cookies (e.g. `openssl rand -hex 32`). Don't leave the placeholder |
 | `TRUST_PROXY` | `true` | Whether to trust `X-Forwarded-For`/`X-Forwarded-Proto` from a reverse proxy in front of the container. See [Deployment](Deployment) for why this matters. Accepts `true`/`false`, a trusted hop count, or an IP/CIDR (comma-separated) to lock it to a known proxy |
 | `PRIVATE_INSTANCE` | `false` | Set to `true` for a server used by one group who all know each other: everyone counts as everyone's friend (friends list, activity feed, profiles, "add friends to a room"), and friend codes and requests are hidden. Nothing is written to the database, so turning it off again restores real friendships as they were. Hidden games stay hidden either way |
+| `LOG_LEVEL` | `info` | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent` |
+| `LOG_REQUESTS` | `false` | Requests aren't logged one by one: only rate-limited (429) and slow (2s+) ones, plus errors. Set `true` to log every request while debugging |
 | `ALLOW_DESTRUCTIVE_SCHEMA_PUSH` | unset | Container start runs `prisma db push` to sync the schema; a change `prisma db push` can't apply non-destructively (e.g. it can't tell a column rename from a drop+add) makes the container refuse to start rather than risk silent data loss. Set to `true` for exactly the one boot where you've reviewed the change and want it applied, then unset it again |
 
 ## Sign-in methods
@@ -46,7 +56,22 @@ Each method's `*_REDIRECT_URI` must exactly match what's registered with that pr
 | `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` | Free Twitch developer app at [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) (Category: "Application Integration"). Used for game search, cover art, platform data, and Steam App ID lookups |
 | `SCANDEX_API_KEY` | Free (during launch) access token from [scandex.gamery.app](https://scandex.gamery.app) - a third-party barcode-to-IGDB lookup used by Add Game's camera-scan option (scan a physical game's box to add it - Personal Shelf only). Fully optional: unlike the other integrations here, the rest of the app works fine without it - an unset key just disables the scan button, normal search is unaffected |
 
-`GGDEALS_API_KEY`, the IGDB credentials, and `SCANDEX_API_KEY` are all optional as env vars — if left blank, an admin can instead set them as a database-stored fallback from the app's Settings panel (Integrations section). An env var, if set, always takes precedence over the DB-stored value.
+`GGDEALS_API_KEY`, the IGDB credentials, `SCANDEX_API_KEY`, the Turnstile keys and `CLOUDFLARE_TUNNEL_TOKEN` are all optional as env vars. If left blank, an admin can set them instead as a database-stored fallback from Administrator settings. An env var, if set, always takes precedence over the DB-stored value.
+
+## Sign-in captcha (Cloudflare Turnstile)
+
+| Variable | Notes |
+|---|---|
+| `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | From a free widget at [Cloudflare → Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile). Set **both** to turn the captcha on; leave both blank for none. Add your QueueUp hostname to the widget's allowed hostnames |
+
+With the captcha on, the sign-in buttons wait for Turnstile, and the server verifies the token with Cloudflare (with the visitor's IP) before any sign-in starts. Most visitors never see a challenge. A missing or rejected token, or Cloudflare being unreachable, is refused and sends the visitor back to the sign-in page with a message. Linking another sign-in method while already signed in, the `/api/v1` API keys and `DEV_FAKE_AUTH` aren't affected.
+
+## Cloudflare Tunnel
+
+| Variable | Default | Notes |
+|---|---|---|
+| `CLOUDFLARE_TUNNEL_TOKEN` | unset | A tunnel token from [Cloudflare Zero Trust](https://one.dash.cloudflare.com/) → Networks → Tunnels. With it set, the server runs `cloudflared` itself. Saving or clearing it in Administrator settings applies straight away. See [Deployment](Deployment#built-in-cloudflare-tunnel) |
+| `CLOUDFLARED_PATH` | `cloudflared` | Only matters outside Docker (the image ships `cloudflared` on its `PATH`): where the binary is |
 
 ## Steam playtime tracking
 
