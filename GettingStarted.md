@@ -4,7 +4,7 @@ This covers local development. For running the production Docker stack instead, 
 
 ## Prerequisites
 
-- Node.js 20+ and npm
+- Node.js 22.22+ and npm
 - Docker Desktop (for Postgres + Redis locally)
 - A free [gg.deals API key](https://gg.deals/api/) (account settings → API) — used for live Steam pricing
 - A free IGDB app via the [Twitch developer console](https://dev.twitch.tv/console/apps) (Category: "Application Integration") — used for game search/identity
@@ -39,11 +39,13 @@ Open http://localhost:5173. With `DEV_FAKE_AUTH=true` you're signed in automatic
 
 - `npm run db:studio` — opens Prisma Studio, a GUI to browse/edit the database directly
 - `npm run build` — production build of all three packages (shared, server, web)
-- `npm test` — runs the Vitest suite (pure logic only — sort/recommendation/weighting rules, platform mapping, duplicate-scope rules, notification read-state logic; no DB/network integration tests)
+- `npm test` — runs the Vitest suite (pure logic only — spin weighting and filters, platform mapping, duplicate-scope rules, notification and Discord-event logic, sign-in checks, home list ordering; no DB/network integration tests). The server tests read `.env` at import time, so create one first (the values only need to pass validation - see the `test` job in `.github/workflows` for the dummy values CI uses)
 
 ## Repo layout
 
-See [Architecture](Architecture) for the full breakdown, but the short version: `packages/shared` holds types used by both `server` and `web`, `server` is the Fastify API, `web` is the React (Vite) frontend.
+See [Architecture](Architecture) for the full breakdown, but the short version: `packages/shared` holds types and logic used by both `server` and `web`, `server` is the Fastify API, `web` is the React (Vite) frontend.
+
+If you're signing in with a real provider locally, its redirect URI points at the API port (`http://localhost:3000/auth/<provider>/callback`), as filled in by `.env.example`.
 
 ## Next steps
 

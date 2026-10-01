@@ -17,7 +17,7 @@ Most self-hosted setups put something in front of this container — a Cloudflar
 - **Session cookies** are marked `Secure` only once TLS is confirmed via `X-Forwarded-Proto` — so sign-in still works whether the proxy talks HTTP or HTTPS to the container, as long as your proxy forwards that header (Cloudflare Tunnel and NGINX Proxy Manager both do this by default).
 - **Rate limiting** buckets requests by client IP — without `TRUST_PROXY`, every request looks like it comes from the proxy's own IP, so all your users would share one rate-limit bucket.
 
-Only set `TRUST_PROXY=false` if this container is exposed directly with nothing in front of it (those headers are otherwise attacker-controllable). Whichever proxy you use, make sure `APP_BASE_URL` and each configured sign-in method's `*_REDIRECT_URI` point at your real public HTTPS domain, not `localhost`.
+Only set `TRUST_PROXY=false` if this container is exposed directly with nothing in front of it (those headers are otherwise attacker-controllable). Whichever proxy you use, make sure `APP_BASE_URL` points at your real public HTTPS domain, not `localhost`, and register `https://<your domain>/auth/<provider>/callback` with each sign-in provider (the `*_REDIRECT_URI` variables default to that, so they can stay unset).
 
 ## Hosting on a sub-path
 
@@ -27,7 +27,15 @@ By default QueueUp expects its own domain or subdomain. If you'd rather run seve
 
 ## Backups
 
-A `backup` service in `docker-compose.prod.yml` dumps Postgres on a schedule and prunes old dumps automatically — see [Configuration](Configuration#backups) for the interval/retention env vars and where the dumps land. Redis isn't backed up (cache/session store only).
+QueueUp backs up its database every night by default, into the `backups` named volume, and admins can back up, download, restore or import from **Administrator settings → Backups** - see [Configuration](Configuration#backups). Click **Back up now** before upgrading across a big release, and copy the `backups` volume off the machine from time to time: a backup on the same disk as the database won't survive that disk.
+
+## Upgrading and schema changes
+
+The container runs `prisma db push` on every start to bring the database schema up to date. Additive changes (new tables, new columns, new enum values such as the platforms added in October 2026) apply on their own. A change Prisma can't prove is safe - for example adding a **unique** column, as the custom profile link (`profile_slug`) did - makes the container refuse to start and log why. When that happens:
+
+1. Take a backup (Administrator settings → Backups → Back up now).
+2. Read the logged change and make sure it's what you expect.
+3. Set `ALLOW_DESTRUCTIVE_SCHEMA_PUSH=true` in `.env`, start the container once, then remove it again.
 
 ## Pre-built images
 
@@ -37,6 +45,7 @@ A GitHub Actions workflow (`.github/workflows/build-docker-image.yml`) builds an
 - `sha-<short-commit>` — the exact source commit
 - `<major>.<minor>.<patch>` (e.g. `2.1.3`) — this exact build, tagged permanently as a git tag too (`v2.1.3`) so the next build knows what to bump from
 - `<major>` / `<major>.<minor>` (e.g. `2` / `2.1`) — rolling tags, repointed to the latest build within that major/minor
+- `dev` / `dev-<short-commit>` — built from `main` on every merge (`.github/workflows/build-docker-image-dev.yml`). Not a tested release; useful for trying a fix before the next daily build
 
 To pin a specific build instead of always tracking `latest`, set `IMAGE_TAG` in `.env` to any of the tags above (e.g. `IMAGE_TAG=2.1.3`).
 
