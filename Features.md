@@ -111,6 +111,7 @@ Beaten and Replay games whose achievements synced at 100% get a gold ring and a 
 - If the automatic Steam match is wrong or missing, **Steam match** lets you search the Steam store and pick the right release.
 - A game with no live price can carry a **manual price**, shown with a "~".
 - A **price alert** notifies you (or the room) when the price drops to your target; then the alert clears. People who own the game are skipped. Alerts are checked by a background job every few hours, not when a list is opened.
+- **Price history:** the game card charts the prices seen over time, with the usual price and the lowest known price. A **good time to buy** notification is sent for games you want when the price is within 5% of the lowest known price, or at least 20% under the usual price (needs a handful of price points first).
 - On a room game, the target price and manual price can be changed by whoever added it, the Room Master or a Moderator.
 - **Ownership** is per platform. A room game shows how many members own it on the room's platform, and a game everyone owns sorts to the top. Mark ownership from the game detail; it carries across rooms.
 
@@ -141,13 +142,17 @@ Members can be added directly only from your friends (on a private instance, tha
 - The **Notifications** bell collects:
   - room events: games added, members joining, renames, platform changes, ownership changes, room deletion
   - suggestions to approve
-  - price drops
+  - price drops and good-time-to-buy alerts
+  - friend recommendations: a friend with a game on their list reviewed it highly
+  - reactions to your activity, and play-together requests
   - release-day alerts
   - a new sequel or DLC appearing for a game you've beaten
   - playtime nudges
   - a reminder when Playnite hasn't synced for a couple of days
 
-  Your own actions don't notify you.
+  Your own actions don't notify you. Each type can be switched off in-app or sent by email under Settings → Notifications (email needs [SMTP](Configuration#email-alerts-smtp) and a confirmed alert email).
+- **Activity feed reactions:** react to a friend's feed entry; you see names for reactors who are your friends, others are counted.
+- **Share my activity with friends** (Settings → Sharing): turn off to hide your activity from friends' feeds.
 - **Room activity** and **shelf activity** (in Room settings and Shelf settings) are a history of what happened there.
 - **Discord webhook** (Room settings): each room can post to a Discord channel, with a switch per kind of event:
   - Games added

@@ -56,6 +56,19 @@ Each method's `*_REDIRECT_URI` must exactly match what's registered with that pr
 | `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` | Free Twitch developer app at [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) (Category: "Application Integration"). Used for game search, cover art, platform data, and Steam App ID lookups |
 | `SCANDEX_API_KEY` | Free (during launch) access token from [scandex.gamery.app](https://scandex.gamery.app) - a third-party barcode-to-IGDB lookup used by Add Game's camera-scan option (scan a physical game's box to add it - Personal Shelf only). Fully optional: unlike the other integrations here, the rest of the app works fine without it - an unset key just disables the scan button, normal search is unaffected |
 
+## Email alerts (SMTP)
+
+Optional. Lets people receive their alerts by email. Each person turns on the alert types they want under **Settings → Notifications** (in-app and email are separate switches per type), and sets the address alerts go to under **Settings → Alert email** - it has to be confirmed through a link before anything is sent. Nothing is emailed until SMTP is configured.
+
+| Variable | Notes |
+|---|---|
+| `SMTP_HOST` | Mail server host. With the port and from address, this turns email on |
+| `SMTP_PORT` | `465` uses TLS; any other port (587, 25) uses STARTTLS when the server offers it |
+| `SMTP_USER` / `SMTP_PASSWORD` | Only needed if the server asks for a login |
+| `SMTP_FROM` | Sender, e.g. `QueueUp <alerts@example.com>` |
+
+Like the other keys, these can be left blank and set by an admin instead under **Administrator settings → Email alerts**, which also has a **send a test email** button. Env values win over the database. Alerts are sent in batches by a background job that runs every couple of minutes. Only direct notifications are emailed (price drops and good-time-to-buy, release day, friend recommendations, reactions, account changes, play-together requests); friend and room activity is not.
+
 `GGDEALS_API_KEY`, the IGDB credentials, `SCANDEX_API_KEY`, the Turnstile keys and `CLOUDFLARE_TUNNEL_TOKEN` are all optional as env vars. If left blank, an admin can set them instead as a database-stored fallback from Administrator settings. An env var, if set, always takes precedence over the DB-stored value.
 
 ## Sign-in captcha (Cloudflare Turnstile)
