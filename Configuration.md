@@ -88,7 +88,7 @@ Registering the Microsoft app is a one-off:
 
 Microsoft changes these screens from time to time, and the Xbox sync has not yet been confirmed against a live Microsoft account, so treat these steps as a starting point.
 
-**PlayStation** and **Exophase** need no server settings at all: each person links their own account (a one-off NPSSO code for PlayStation, a public profile link for Exophase). Both rely on unofficial interfaces, which Sony and Exophase can change without notice, so they are offered on a best-effort basis. Playnite and Exophase are the recommended routes; the direct syncs are a convenience.
+**PlayStation**, **Exophase** and **RetroAchievements** need no server settings at all: each person links their own account (a one-off NPSSO code for PlayStation, a public profile link for Exophase, a username and personal Web API key for RetroAchievements). Both rely on unofficial interfaces, which Sony and Exophase can change without notice, so they are offered on a best-effort basis. Playnite and Exophase are the recommended routes; the direct syncs are a convenience.
 
 ## AI
 
