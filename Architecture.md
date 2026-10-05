@@ -14,11 +14,15 @@ packages/shared/   # Types, constants and pure logic shared by server and web
 server/            # Fastify API
   src/routes/       # One file per area: auth, rooms, roomSpin, games, gameSuggestions, tags,
                     #   notifications, friends, publicProfile, badges, pendingLibraryImports,
-                    #   playniteCompletionSuggestions, admin, adminBackups, playniteExtension (redirect to
-                    #   the latest .pext), apiV1 (bearer-token API), health, version
+                    #   playniteCompletionSuggestions, xbox, psn, exophase (native library syncs), aiSettings,
+                    #   admin, adminBackups, playniteExtension (redirect to the latest .pext), apiV1 (bearer-token
+                    #   API), health, version
   src/services/     # Business logic - roomAccess, gameAccess, gameIntake, gameOwnership, friendships,
                     #   notifications, roomActivity, priceService, igdbClient, steamLibrary,
-                    #   playniteImport, playtimeTracking, badges, authProviders/, ...
+                    #   playniteImport, librarySync + libraryImportShelf (shared by the native syncs),
+                    #   xbox/, psn/, exophase/ (one folder per native sync), ai/ (provider clients, settings and
+                    #   room sponsorship), matchRedirects, settingsCrypto, playtimeTracking, badges,
+                    #   authProviders/, ...
   src/jobs/         # In-process scheduled work - database backups (admin-set cron), price refresh and
                     #   price alerts, release watch (release-day and new sequel/DLC alerts), playtime
                     #   snapshots, Playnite sync reminders, anniversary badges
@@ -59,9 +63,11 @@ docker/             # Dockerfile + entrypoints (the compose files live at the re
 
 **Imports and playtime**: `PlaytimeSnapshot` (Steam) and `PlaynitePlaytimeSnapshot` drive the "mark as Playing/Beaten" nudges. `PlayniteCompletionSuggestion` holds Beaten suggestions from Playnite. `PendingLibraryImport` is a synced title that couldn't be matched (it can be dismissed and restored). `TitleMatchAlias` caches title → game matches: exact IGDB matches are shared by everyone, and a person's manual matches are stored under their own source so they only affect their own imports.
 
+**Native library syncs and AI**: `UserXboxConnection` and `UserPsnConnection` hold a person's linked account, each with only a refresh token, encrypted at rest (the NPSSO a PlayStation link starts from is traded for it and never stored). `UserExophaseConnection` holds a public Exophase profile id, which is not a secret. All three syncs run through one shared runner (`librarySync`): it matches each title to a game through the same alias, IGDB and pending-queue code the Playnite import uses, puts it on the shelf (`libraryImportShelf`), and keeps a Redis progress row and a per-person lock so two syncs can't overlap. `GameSyncSource` records which source saw each game. `GameMatchRedirect` records "this person merged game A into game B" so later imports follow it. `UserAiSettings` holds a person's own AI provider, model, optional address and an encrypted API key; `Room.aiKeyOwnerId` points at the member whose settings a room uses (a reference only, never a copy of the key). A failed sync writes a `library_sync_error` notification.
+
 **Voting and activity**: `Vote` is one row per (game, user), 1-5, enforced by both the API and a database CHECK constraint applied at boot. `Notification` rows feed the bell: room-scoped ones are shared by the room, and direct ones go to one user (a deleted room, release and sequel alerts, playtime nudges, Playnite sync reminders, wishlist sales). `RoomActivity` backs both a room's activity feed (`roomId`) and a user's shelf activity (`recipientId`). Shelf rows carry a `payload` snapshot that the friends feed is built from. `ReleaseWatchNotification` makes sure each "a new sequel or DLC is out for a game you've beaten" alert fires once per user.
 
-**Admin**: `AdminAuditLog` is an append-only trail of admin actions (actor and target saved as labels so an entry survives account deletion). `AppSetting` is a key-value store for integration keys not set in `.env` and for the backup settings (on/off, cron schedule, retention).
+**Admin**: `AdminAuditLog` is an append-only trail of admin actions (actor and target saved as labels so an entry survives account deletion). `AppSetting` is a key-value store for integration keys not set in `.env` (including the Xbox app id and the server-wide AI settings, the secret ones encrypted) and for the backup settings (on/off, cron schedule, retention).
 
 ## A few deliberate design decisions
 
@@ -71,6 +77,8 @@ docker/             # Dockerfile + entrypoints (the compose files live at the re
 - **The Cloudflare Tunnel is a supervised child process.** With a tunnel token set, the server spawns the bundled `cloudflared`, reads its log lines for connection state and errors (shown in Administrator settings), restarts it with backoff if it exits, and stops it on shutdown or when the token is cleared.
 - **The sign-in captcha fails closed.** With Turnstile configured, `/auth/<provider>/login` verifies the token with Cloudflare before redirecting to the provider; if Cloudflare can't be reached, sign-in is refused rather than let through.
 - **Redis failures fail fast, not slow.** Redis backs sessions and caches, so a hung connection would stall every request. The client has a command timeout, and the rate limiter skips its check if Redis errors rather than blocking all traffic.
+- **Credentials are encrypted with a key derived from `SESSION_SECRET`.** Admin-entered keys, library logins and AI keys all go through `settingsCrypto` (AES-256-GCM). The cost is that a backup restored under a different secret can't read them, so they read as "not set" and are entered or linked again; the restore flow can re-encrypt the admin keys if you give it the old secret.
+- **The native library syncs are best effort.** PlayStation and Exophase use unofficial interfaces and Xbox uses Microsoft's, so each is written to fail with a clear message and a notification rather than silently, and Playnite and Exophase are the recommended routes.
 - **IGDB for identity, gg.deals for price.** Search, covers, platforms, trailers and Steam App ID lookup come from IGDB; gg.deals' API is queried only once a Steam App ID is known. Nothing scrapes gg.deals' website.
 - **Two separate auth paths.** The web app uses a cookie session (`SameSite=Lax`, `HttpOnly`); `/api/v1` uses bearer API keys only. A key can't reach a cookie route and a session can't reach `/api/v1`. Every sign-in flow, including Steam's, is tied to the browser session that started it.
 - **No real-time push.** The UI refetches after actions and polls a few things (notifications, shared spins, import progress) rather than holding websocket connections. It's an app for a handful of friends, not a live multiplayer surface.

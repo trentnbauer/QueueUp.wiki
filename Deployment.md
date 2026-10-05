@@ -6,6 +6,8 @@
 docker compose --env-file .env -f docker-compose.prod.yml up -d
 ```
 
+`docker-compose.prod.yml` also passes through the optional library-sync and AI settings (`XBOX_CLIENT_ID`, `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, `AI_BASE_URL`, `AI_ALLOW_USER_SETTINGS`, `AI_ALLOW_USER_BASE_URL`); see [Configuration](Configuration#library-sync-xbox-playstation-exophase) and [Configuration](Configuration#ai). If you use a local model such as Ollama on the Docker host, see the note there about `host.docker.internal`.
+
 Start from one of the example env files (`.env.minimal.example`, `.env.recommended.example`, or the full `.env.example` - see [Configuration](Configuration)). The compose file sets `DATABASE_URL`, `REDIS_URL`, `PORT` and `BACKUP_DIR` itself.
 
 This pulls the pre-built `app` image (serving both the API and the built frontend) from `ghcr.io/trentnbauer/queueup` and runs it alongside Postgres and Redis, all wired from the same `.env` — see [Configuration](Configuration) for every variable it needs. Postgres/Redis data live in named Docker volumes (not a host-mounted directory), so a fresh `docker compose up` after cloning doesn't need a `data/` folder set up first. On first boot the container runs `prisma db push` automatically to sync the database schema. Nothing is built locally - see [Pre-built images](#pre-built-images) below for where the image comes from and how to pin a specific one.
@@ -43,7 +45,7 @@ QueueUp backs up its database every night by default, into the `backups` named v
 
 ## Upgrading and schema changes
 
-The container runs `prisma db push` on every start to bring the database schema up to date. Additive changes (new tables, new columns, new enum values such as the platforms added in October 2026) apply on their own. A change Prisma can't prove is safe - for example adding a **unique** column, as the custom profile link (`profile_slug`) did - makes the container refuse to start and log why. When that happens:
+The container runs `prisma db push` on every start to bring the database schema up to date. Additive changes (new tables, new columns, new enum values such as the platforms added in October 2026) apply on their own. That covers the October 2026 additions too: the tables for linked libraries (Xbox, PlayStation, Exophase), AI settings and merged games, the column that records which member's AI key a room uses, and the new notification type. You don't need to run anything for them. A change Prisma can't prove is safe - for example adding a **unique** column, as the custom profile link (`profile_slug`) did - makes the container refuse to start and log why. When that happens:
 
 1. Take a backup (Administrator settings → Backups → Back up now).
 2. Read the logged change and make sure it's what you expect.

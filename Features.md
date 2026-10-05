@@ -49,12 +49,28 @@ Everywhere platforms are listed (pickers, a game's platform line, profiles) they
 
 ## Library sync
 
-From **Profile & settings** (or Add game → Import):
+Open **Profile & settings → Libraries** (or Add game → Import) to see every way of bringing games in, with what is connected. **Exophase** and **Playnite** are the recommended routes; the direct connections are best effort, and can stop working if a store changes something. Onboarding shows the same choices.
 
-- **Sync libraries** pulls your Steam library and Steam wishlist in one click. New library games count as owned on PC. Games already on your shelf are left as they are, with one exception: a game on your **Wishlist** that turns up in your library has been bought since, so it moves to **Backlog** and counts as owned. Unreleased pre-orders stay on the Wishlist. The Playnite sync does the same.
-- **Sync trophies and achievements** looks for games you've 100%'d but haven't marked Beaten and lists them for you to review. Nothing is marked automatically.
-- Both buttons run every linked source. Steam is the only one today; you need a Steam account linked, which you can do from Sign-in methods even if you signed in another way.
-- **Sync Playnite** walks you through the [QueueUp Playnite extension](https://github.com/trentnbauer/QueueUpPlayniteExtension), with a link that downloads the latest `.pext` file directly. Playnite gathers Epic, GOG, emulators and your Xbox, PlayStation and Switch libraries in one place. The setup creates an API key for the extension. Each push adds new games, records playtime, and suggests Beaten for games Playnite reports as completed. A title QueueUp can't match goes to **Needs matching** for you to pick the right game. Your pick is remembered for your future syncs only, not anyone else's.
+- **Sync all libraries** (Profile & settings) pulls from every connected library one after another: Steam, PlayStation, Xbox and Exophase. One failing doesn't stop the rest. Playnite pushes from your desktop, so it isn't started from here. With nothing connected, the button opens the Libraries dialog.
+- **Sync trophies and achievements** looks for games you've 100%'d but haven't marked Beaten and lists them for you to review. Nothing is marked automatically. Only Steam has achievements to check.
+- New library games count as owned on the platform they came from. Games already on your shelf are left as they are, with one exception: a game on your **Wishlist** that turns up in your library has been bought since, so it moves to **Backlog** and counts as owned. Unreleased pre-orders stay on the Wishlist. Every sync does the same.
+- A title QueueUp can't match to a game goes to **Needs matching** for you to pick the right one. Your pick is remembered for your future syncs only, not anyone else's.
+- **If a sync fails**, you get a notification with the reason (for example, a login that has expired), and clicking it opens the Libraries dialog. The same failure isn't repeated while the first is still unread.
+
+Each way in:
+
+- **Playnite** walks you through the [QueueUp Playnite extension](https://github.com/trentnbauer/QueueUpPlayniteExtension), with a link that downloads the latest `.pext` file directly. Playnite gathers Epic, GOG, emulators and your Xbox, PlayStation and Switch libraries in one place. The setup creates an API key for the extension. Each push adds new games, records playtime, and suggests Beaten for games Playnite reports as completed.
+- **Exophase** reads your public [Exophase](https://www.exophase.com/) profile, which gathers your PlayStation, Xbox, Steam, Epic, GOG and other libraries. Nothing to install and nothing secret to enter: paste your profile link, name or player id. Connect your accounts on Exophase first (the dialog links to its account page). It uses Exophase's own site interface (there is no official API), so it is only as current as Exophase's sync with each store.
+- **PlayStation** links your account with a one-off **NPSSO** code, then reads your purchased PS4 and PS5 games. The dialog walks through it: sign in at playstation.com, open Sony's cookie page, copy the 64-character code, and paste it (or use the "Copy my NPSSO" bookmark it offers). QueueUp trades the code for a login straight away and never stores it. The saved login is encrypted and lasts about 60 days, after which you link again; the dialog shows when. PS3 and Vita games, and PS Plus games you haven't bought, aren't included. This uses unofficial Sony interfaces.
+- **Xbox** links your account with Microsoft's device-code login (open a link, type a short code). It reads your Xbox title history: games you've played or own on Xbox consoles, not a store purchase history, so a game bought and never launched can be missing. It needs the server to have an Xbox app set up (see [Configuration](Configuration#library-sync-xbox-playstation-exophase)); without one, the Xbox option is hidden.
+- **Steam** pulls your library and wishlist in one click. You need a Steam account linked, which you can do from Sign-in methods even if you signed in another way.
+
+## Fixing a wrong match, and merging duplicates
+
+- **Incorrect match?** at the bottom of a game card (for whoever can change that game: the person who added it, the Room Master or a Moderator, or the shelf's owner) lets you search for the right game and re-point the card at it. Its title, cover, release, play modes and review score are refreshed; its status, votes, tags, reviews and play history stay.
+- If the game you pick **already has a card** in the same room or shelf (for example a game and its remaster that were both imported), it is marked "Already here" and picking it **merges** the two after a confirmation. Play logs, votes, tags, reviews and notifications move to the card that stays, and the other is deleted. Where both cards have the same vote, tag or review, the staying card's is kept.
+- QueueUp remembers what you merged into what, so a later sync or import of the old game lands on the one you picked instead of bringing the duplicate back.
+- The **Merged** tab (under the **+** filters on your Personal Shelf) lists your merges. **Stop merging** removes a redirect; it doesn't bring the merged card back.
 
 ## Voting
 
@@ -149,6 +165,7 @@ Members can be added directly only from your friends (on a private instance, tha
   - a new sequel or DLC appearing for a game you've beaten
   - playtime nudges
   - a reminder when Playnite hasn't synced for a couple of days
+  - a library sync that failed, with the reason (see [Library sync](#library-sync))
 
   Your own actions don't notify you. Each type can be switched off in-app or sent by email under Settings → Notifications (email needs [SMTP](Configuration#email-alerts-smtp) and a confirmed alert email).
 - **Activity feed reactions:** react to a friend's feed entry; you see names for reactors who are your friends, others are counted.
@@ -192,12 +209,22 @@ Profile & settings → Appearance:
 
 ![Room theme accent: a blue room tints its buttons and highlights](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-room-theme.png)
 
+## AI
+
+QueueUp has the groundwork for AI features, but **no feature uses it yet**, so today it is something you can set up and test, not something that changes what you see. When features arrive they will be opt-in and marked as AI.
+
+- **Providers:** Anthropic (Claude), OpenAI, Google Gemini, Ollama, or any server that speaks the OpenAI chat API (LM Studio, vLLM, llama.cpp, OpenRouter…).
+- **Your own settings or the server's:** an admin can set one provider for everyone (see [Configuration](Configuration#ai)). If the server allows it, you can set your own, which are used instead. Your key is stored encrypted and never shown again.
+- **Applying your key to a room:** a member who has set up their own AI can apply it to a room they're in (**Room settings → AI**). People in that room who have no AI of their own then use it; anyone with their own still uses theirs. One member provides it at a time, everyone in the room can see who, and **the usage is billed to that member's provider**. The member who applied it, the Room Master or a Moderator can remove it at any time, and it ends by itself if that member leaves the room or removes their own settings.
+- **The settings screen:** there isn't a personal AI settings screen in the app yet; for now they are set through the API (`/api/me/ai`).
+
 ## Account and data
 
 - Change your **display name**, **price currency**, **systems owned** (its own pop-up) and linked **sign-in methods** in Profile & settings.
 - **What's new** lists recent changes grouped by release ("Updated to v1.5.1"), with anything not yet in a release under "Coming in the next update". It opens by itself after an update.
 - **API keys** for the Playnite extension and the `/api/v1` API.
-- **Download my data** exports your shelf, room games, votes, memberships and linked sign-ins as JSON. Shelf settings and Room settings export games as CSV or JSON.
+- **Libraries** connects and manages every library (see [Library sync](#library-sync)), and **Sync all libraries** syncs the connected ones.
+- **Download my data** exports your shelf, room games, votes, memberships and linked sign-ins as JSON, plus the libraries you've linked, your AI settings and the games you've merged. It never includes a login, token or key. Shelf settings and Room settings export games as CSV or JSON.
 - **Delete my account** is permanent and is blocked while you still own a room (delete it or hand it off first).
 
 ## Sign-in
@@ -210,7 +237,7 @@ An optional **Cloudflare Turnstile** captcha can guard the sign-in page. Most vi
 
 Admins (see `ADMIN_EMAILS` in [Configuration](Configuration#administration)) get an **Administrator settings** page:
 
-- Integration keys (gg.deals, IGDB, ScanDex, Turnstile), showing whether each comes from `.env` or the database.
+- Integration keys (gg.deals, IGDB, ScanDex, Turnstile, the Xbox app and the AI provider), showing whether each comes from `.env` or the database. A **test** button checks the server-wide AI settings.
 - **Cloudflare Tunnel:** the tunnel token and live status: connected (with its connection count), connecting, retrying with the last error, or not installed. See [Deployment](Deployment#built-in-cloudflare-tunnel).
 - Users: promote, demote or remove.
 - Rooms: delete any room.

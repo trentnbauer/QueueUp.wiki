@@ -9,6 +9,7 @@ This covers local development. For running the production Docker stack instead, 
 - A free [gg.deals API key](https://gg.deals/api/) (account settings → API) — used for live Steam pricing
 - A free IGDB app via the [Twitch developer console](https://dev.twitch.tv/console/apps) (Category: "Application Integration") — used for game search/identity
 - Optionally, a sign-in method (Google, Discord, Steam, or a generic OIDC provider) — or use the local dev bypass below while you build
+- Optionally, a Microsoft app registration for the Xbox library sync, and an AI provider key — both are covered in [Configuration](Configuration)
 
 ## Setup
 

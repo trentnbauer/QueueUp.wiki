@@ -6,7 +6,7 @@ This wiki covers the app itself: what it does, how it's put together, and how to
 
 ## Pages
 
-- **[Features](Features)** — the v2 layout, Personal Shelf and rooms, voting, the picker reel, friends and profiles, pricing, room roles, notifications, and everything else the app does today
+- **[Features](Features)** — the v2 layout, Personal Shelf and rooms, voting, the picker reel, friends and profiles, pricing, library sync (Steam, Playnite, Exophase, PlayStation and Xbox), room roles, notifications, and everything else the app does today
 - **[Getting Started](GettingStarted)** — local development setup, from a fresh clone to a running app
 - **[Configuration](Configuration)** — every environment variable, what it's for, and which ones are required
 - **[Deployment](Deployment)** — running the production Docker stack, including reverse proxy setup

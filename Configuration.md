@@ -69,7 +69,45 @@ Optional. Lets people receive their alerts by email. Each person turns on the al
 
 Like the other keys, these can be left blank and set by an admin instead under **Administrator settings → Email alerts**, which also has a **send a test email** button. Env values win over the database. Alerts are sent in batches by a background job that runs every couple of minutes. Only direct notifications are emailed (price drops and good-time-to-buy, release day, friend recommendations, reactions, account changes, play-together requests); friend and room activity is not.
 
-`GGDEALS_API_KEY`, the IGDB credentials, `SCANDEX_API_KEY`, the Turnstile keys and `CLOUDFLARE_TUNNEL_TOKEN` are all optional as env vars. If left blank, an admin can set them instead as a database-stored fallback from Administrator settings. An env var, if set, always takes precedence over the DB-stored value.
+`GGDEALS_API_KEY`, the IGDB credentials, `SCANDEX_API_KEY`, `XBOX_CLIENT_ID`, the [AI settings](#ai), the Turnstile keys and `CLOUDFLARE_TUNNEL_TOKEN` are all optional as env vars. If left blank, an admin can set them instead as a database-stored fallback from Administrator settings. An env var, if set, always takes precedence over the DB-stored value.
+
+## Library sync (Xbox, PlayStation, Exophase)
+
+People can bring their games in from several places (see [Features](Features#library-sync)). Only one of them needs anything on the server:
+
+| Variable | Notes |
+|---|---|
+| `XBOX_CLIENT_ID` | The client ID of a Microsoft (Azure) app registration. It turns on the native **Xbox** sync: people link their Xbox account with Microsoft's device-code login (they open a link and type a short code, so no password ever reaches QueueUp). Unset, the Xbox option stays hidden. Can also be set under Administrator settings |
+
+Registering the Microsoft app is a one-off:
+
+1. Go to [portal.azure.com](https://portal.azure.com) → Microsoft Entra ID → App registrations → New registration.
+2. Name it (for example `QueueUp`). For supported account types choose "Personal Microsoft accounts only" (or "any organizational directory and personal Microsoft accounts"). There is no redirect URI.
+3. Authentication → Advanced settings → "Allow public client flows" → Yes. Save.
+4. Copy the "Application (client) ID" from the Overview page into `XBOX_CLIENT_ID`.
+
+Microsoft changes these screens from time to time, and the Xbox sync has not yet been confirmed against a live Microsoft account, so treat these steps as a starting point.
+
+**PlayStation** and **Exophase** need no server settings at all: each person links their own account (a one-off NPSSO code for PlayStation, a public profile link for Exophase). Both rely on unofficial interfaces, which Sony and Exophase can change without notice, so they are offered on a best-effort basis. Playnite and Exophase are the recommended routes; the direct syncs are a convenience.
+
+## AI
+
+Optional. This is the connection other features will use to talk to a language model. Nothing in the app calls it yet, so setting it up changes nothing visible today apart from a **test** button; it is the groundwork for the AI features that are planned.
+
+| Variable | Default | Notes |
+|---|---|---|
+| `AI_PROVIDER` | unset | `anthropic`, `openai`, `gemini`, `ollama` or `openai_compatible`. With a model, this turns AI on for everyone who hasn't set their own |
+| `AI_MODEL` | unset | The model name. Only `anthropic` has a default (`claude-sonnet-5-5`); the other providers need one |
+| `AI_API_KEY` | unset | The provider's key. Optional for local models. Stored encrypted when set from Administrator settings |
+| `AI_BASE_URL` | unset | Only for `ollama` and `openai_compatible` (any server speaking the OpenAI chat API: LM Studio, vLLM, llama.cpp, OpenRouter…), or to point a hosted provider at a proxy |
+| `AI_ALLOW_USER_SETTINGS` | `true` | Whether people can set their own provider and key |
+| `AI_ALLOW_USER_BASE_URL` | `false` | Whether a person's own settings may name a custom address (needed for `ollama` / `openai_compatible`). See the note below |
+
+- **Which settings a call uses:** the person's own settings first, then (for something done in a room) the key of the member who applied theirs to that room, then the server's. With none of them, AI is simply off.
+- **Server-wide or personal:** set `AI_*` here for everyone, leave it blank and let people set their own, or both. Like the other keys, the four `AI_*` values can also be set by an admin under **Administrator settings**; an env value always wins over the database.
+- **Keys are encrypted.** Saved API keys (the server's, a person's own) are encrypted with AES-256-GCM using a key derived from `SESSION_SECRET`, are never sent back to the browser, and are only decrypted in memory for a call. If you restore a backup onto a server with a different `SESSION_SECRET`, saved AI keys read as "not set" until they are entered again.
+- **Why `AI_ALLOW_USER_BASE_URL` is off by default:** the server makes the request, so a custom address lets a user point it at anything the server can reach, such as other machines on your network. With it off, personal settings can only use Anthropic, OpenAI or Gemini at their standard addresses. Turn it on only for a server you trust. The server-wide `AI_BASE_URL` has no such limit, since only an admin sets it.
+- **Ollama in Docker:** `localhost` inside the container is the container itself. If Ollama runs on the Docker host, use `AI_BASE_URL=http://host.docker.internal:11434/v1`. On Linux, `host.docker.internal` also needs `extra_hosts: ["host.docker.internal:host-gateway"]` on the `app` service (or use the host's LAN address instead).
 
 ## Sign-in captcha (Cloudflare Turnstile)
 
