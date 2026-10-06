@@ -92,7 +92,7 @@ Microsoft changes these screens from time to time, and the Xbox sync has not yet
 
 ## AI
 
-Optional. This is the connection other features will use to talk to a language model. Nothing in the app calls it yet, so setting it up changes nothing visible today apart from a **test** button; it is the groundwork for the AI features that are planned.
+Optional. This is the connection the AI features use to talk to a language model (AI picks, AI search, duplicate finding, import matching, tonight's pick and so on; see [Features](Features#ai)). Without a provider they are simply hidden.
 
 | Variable | Default | Notes |
 |---|---|---|
@@ -102,8 +102,12 @@ Optional. This is the connection other features will use to talk to a language m
 | `AI_BASE_URL` | unset | Only for `ollama` and `openai_compatible` (any server speaking the OpenAI chat API: LM Studio, vLLM, llama.cpp, OpenRouter…), or to point a hosted provider at a proxy |
 | `AI_ALLOW_USER_SETTINGS` | `true` | Whether people can set their own provider and key |
 | `AI_ALLOW_USER_BASE_URL` | `false` | Whether a person's own settings may name a custom address (needed for `ollama` / `openai_compatible`). See the note below |
+| `AI_ALLOW_PRIVATE_BASE_URL` | `false` | With custom addresses allowed, whether a person's address may point at a private, loopback or link-local address (your LAN, the Docker host, cloud metadata). Off: a custom address must resolve to a public address, checked before every request. Turn on only if people legitimately run Ollama on the LAN; the provider's error text is then hidden from them |
+| `AI_SERVER_DAILY_LIMIT` | `50` | Most requests one person (not an admin) can make a day on the **server's own** AI; people with their own provider are not limited. `0` = no limit |
+| `AI_MAX_CONCURRENT_REQUESTS` | `0` | Most AI requests the server runs at once; more wait their turn and show as queued in the notifications. `0` = no limit. Set `1` for a single local model (Ollama on one GPU), which handles requests one at a time anyway: waiting in QueueUp stops a queued request using up its 60 second timeout in Ollama's line |
 
-- **Which settings a call uses:** the person's own settings first, then (for something done in a room) the key of the member who applied theirs to that room, then the server's. With none of them, AI is simply off.
+- **Which settings a call uses:** the person's own providers first (the first choice, then its backups, skipping any switched off), then (for something done in a room) the room's AI sponsor's, and the **server's AI last of all**, as the last resort if everything before it failed (that use counts toward `AI_SERVER_DAILY_LIMIT`). With none of them, AI is simply off. The server can also have backups, and its first provider can be switched off, under **Administrator settings → AI**.
+- **Shared answers:** the duplicate finder reuses what other people merged and what the AI already decided about a pair of games, so repeated scans cost less. See [Features](Features#fixing-a-wrong-match-and-merging-duplicates).
 - **Server-wide or personal:** set `AI_*` here for everyone, leave it blank and let people set their own, or both. Like the other keys, the four `AI_*` values can also be set by an admin under **Administrator settings**; an env value always wins over the database.
 - **Keys are encrypted.** Saved API keys (the server's, a person's own) are encrypted with AES-256-GCM using a key derived from `SESSION_SECRET`, are never sent back to the browser, and are only decrypted in memory for a call. If you restore a backup onto a server with a different `SESSION_SECRET`, saved AI keys read as "not set" until they are entered again.
 - **Why `AI_ALLOW_USER_BASE_URL` is off by default:** the server makes the request, so a custom address lets a user point it at anything the server can reach, such as other machines on your network. With it off, personal settings can only use Anthropic, OpenAI or Gemini at their standard addresses. Turn it on only for a server you trust. The server-wide `AI_BASE_URL` has no such limit, since only an admin sets it.

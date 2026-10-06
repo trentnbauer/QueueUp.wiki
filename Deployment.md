@@ -51,6 +51,12 @@ The container runs `prisma db push` on every start to bring the database schema 
 2. Read the logged change and make sure it's what you expect.
 3. Set `ALLOW_DESTRUCTIVE_SCHEMA_PUSH=true` in `.env`, start the container once, then remove it again.
 
+## Running your own AI model
+
+`docker-compose.local-ai.yml` in the repository is the same stack plus an [Ollama](https://ollama.com) server running a small model (`llama3.2:3b` by default), already set up as the server-wide AI so everyone gets the AI features without their own key. Run it instead of the Prod file, with the same `.env`: `docker compose -f docker-compose.local-ai.yml up -d`. The first start downloads the model (about 2 GB); `OLLAMA_MODEL` picks another (several can be listed, separated by commas), and `OLLAMA_PRUNE=true` deletes any downloaded model not on that list. It sets `AI_MAX_CONCURRENT_REQUESTS=1` and no daily limit, since the model runs on your own hardware.
+
+Ollama can also run on a **separate machine**, for example one with a GPU. Ollama has no password of its own, so don't publish its port directly: put a small proxy (Caddy) in front that checks an `Authorization: Bearer <key>` header, and set the same key as `AI_API_KEY` in QueueUp. On a GPU machine you need a recent NVIDIA driver (current Ollama releases need driver 570 or newer) and the NVIDIA Container Toolkit; `ollama ps` showing `100% GPU` confirms it is being used. Use the **Benchmark** button on the AI entry to see whether a CPU is fast enough or a GPU is worth it.
+
 ## Pre-built images
 
 A GitHub Actions workflow (`.github/workflows/build-docker-image.yml`) builds and pushes multi-arch (`linux/amd64`, `linux/arm64`) images to `ghcr.io/trentnbauer/queueup`, capped at once per 24h via `schedule` (only actually builds/pushes if there are new commits since the last build) plus `workflow_dispatch` for an on-demand rebuild. Each build gets real `major.minor.patch` semver, computed from Conventional Commits prefixes on every commit since the last build (any `!`/`BREAKING CHANGE:` bumps major, `feat:` bumps minor, anything else is a patch — highest tier across the range wins), plus the usual rolling tags built from it:

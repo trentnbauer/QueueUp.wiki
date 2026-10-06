@@ -72,6 +72,9 @@ Each way in:
 - If the game you pick **already has a card** in the same room or shelf (for example a game and its remaster that were both imported), it is marked "Already here" and picking it **merges** the two after a confirmation. Play logs, votes, tags, reviews and notifications move to the card that stays, and the other is deleted. Where both cards have the same vote, tag or review, the staying card's is kept.
 - QueueUp remembers what you merged into what, so a later sync or import of the old game lands on the one you picked instead of bringing the duplicate back.
 - The **Merged** tab (under the **+** filters on your Personal Shelf) lists your merges. **Stop merging** removes a redirect; it doesn't bring the merged card back.
+- **Find duplicates** (Profile & settings, the shelf's "N possible duplicates" button, or the Merged tab) lists the pairs on your shelf that look like the same game by title, with a **Keep this one** button for each card (the earlier release is pre-selected) and **Not duplicates** to dismiss a pair for good. **Scan my shelf** at the top has the AI judge them all in one go and walk you through its suggestions one at a time; nothing is merged until you say yes. While it works the button spins and you can close the dialog: you get a notification when it is done.
+- **Merges are shared, as numbers.** When you merge two cards on your own shelf, or say two games are not duplicates, QueueUp records that *pair of games* against your account. Other people never see who; they only see a count. When **2 or more other people** have merged the same pair, it shows up in your list as "Merged by N other people" (listed first, with the side they kept pre-selected) and the AI scan suggests it without asking the AI. Pairs several people said are different are skipped the same way.
+- **The AI's answers are shared too.** Each pair the AI judges is saved once (the two games, same or not, which to keep and a one-sentence reason, no person) and reused for anyone for 90 days, so the same pair isn't judged again. If every pair on your shelf is already known, a scan makes no AI request at all and works even with no AI set up. Deleting your account takes your own merges and answers out of the counts. Merges made before this feature aren't counted; the numbers build up from new merges.
 
 ## Voting
 
@@ -212,12 +215,23 @@ Profile & settings → Appearance:
 
 ## AI
 
-QueueUp has the groundwork for AI features, but **no feature uses it yet**, so today it is something you can set up and test, not something that changes what you see. When features arrive they will be opt-in and marked as AI.
+AI features are optional and always marked as AI (an **AI Picked** tag on anything the AI suggests). They only work once an AI provider is set up, either by the admin for everyone or by you (**Profile & settings → AI**). Nothing is changed without you saying yes.
 
-- **Providers:** Anthropic (Claude), OpenAI, Google Gemini, Ollama, or any server that speaks the OpenAI chat API (LM Studio, vLLM, llama.cpp, OpenRouter…).
-- **Your own settings or the server's:** an admin can set one provider for everyone (see [Configuration](Configuration#ai)). If the server allows it, you can set your own, which are used instead. Your key is stored encrypted and never shown again.
-- **Applying your key to a room:** a member who has set up their own AI can apply it to a room they're in (**Room settings → AI**). People in that room who have no AI of their own then use it; anyone with their own still uses theirs. One member provides it at a time, everyone in the room can see who, and **the usage is billed to that member's provider**. The member who applied it, the Room Master or a Moderator can remove it at any time, and it ends by itself if that member leaves the room or removes their own settings.
-- **The settings screen:** there isn't a personal AI settings screen in the app yet; for now they are set through the API (`/api/me/ai`).
+**What it does**
+- **AI picks** (Add game): opens a card deck like the vote menu, one suggestion at a time with its trailer playing. Tap how much you want to play it to add it with that vote, **Add**, **Skip for now**, or **Don't recommend this again** (remembered for you). It works for your shelf's wishlist and for a room's group.
+- **Search with AI** (Add game): type what you're after in plain words ("short co-op games since 2020") and it turns that into filters you can change or remove.
+- **Find duplicates** and **Needs matching** help: see [merging duplicates](#fixing-a-wrong-match-and-merging-duplicates) and [Library sync](#library-sync). AI matching and cleanup of imported titles run in as few presses as possible.
+- **Tonight's pick**, **price advice** on a game's page, and **year stories** and **room recaps** write short text from your own numbers and titles.
+- You can see what the AI is doing for you under **Notifications → AI**, including requests waiting their turn when the server limits how many run at once.
+
+**Setting it up**
+- **Providers:** Anthropic (Claude), OpenAI, Google Gemini, Ollama, or any server that speaks the OpenAI chat API (LM Studio, vLLM, llama.cpp, OpenRouter...).
+- **Several providers, in order:** a first choice plus up to four backups. If one fails, the next is tried and a warning shows. Each entry folds down to one line and has an **Enabled** tick box (switch it off without deleting it), a **Test** button, a **Benchmark** button and, for the model, a **Load models** button that asks the provider what models it has and shows them as a dropdown. A passing entry gets a green tick, a failing one a warning mark.
+- **Benchmark** times three requests (a tiny one, a small batch and a full-size batch like the duplicate finder's) and tells you whether the provider copes, for example whether Ollama on a CPU is fast enough. The full-size batch is the one that matters: it has to finish within 60 seconds.
+- **Your own settings or the server's:** an admin can set one provider for everyone (see [Configuration](Configuration#ai)); if the server allows it, you can set your own, which are used first. The server's AI is listed at the bottom of your list (no details) and is used last, if none of yours answer, within a daily limit. Your key is stored encrypted and never shown again.
+- **Applying your key to a room:** a **Room Master or Moderator** who has set up their own AI can apply it to a room (**Room settings → AI**). People in that room with no AI of their own then use it. One person provides it at a time, everyone in the room can see who, and **the usage is billed to that person's provider**. They, the Room Master or a Moderator can remove it at any time, and it ends by itself if they leave the room or remove their settings.
+- **Running your own model:** see [Deployment](Deployment#running-your-own-ai-model) for a ready-made Docker Compose file with Ollama.
+- **What a provider receives** depends on the feature (game titles, years, platforms and genres; summaries of your statuses, reviews and votes for recommendations; price history for price advice; a room's activity facts for recaps). Never your email, name or sign-in details. The in-app privacy page lists it.
 
 ## Account and data
 
