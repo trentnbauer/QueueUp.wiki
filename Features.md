@@ -237,7 +237,7 @@ AI features are optional and always marked as AI (an **AI Picked** tag on anythi
 
 - Change your **display name**, **price currency**, **systems owned** (its own pop-up) and linked **sign-in methods** in Profile & settings.
 - **What's new** lists recent changes grouped by release ("Updated to v1.5.1"), with anything not yet in a release under "Coming in the next update". It opens by itself after an update.
-- **API keys** for the Playnite extension and the `/api/v1` API.
+- **API keys** for the Playnite extension and the `/api/v1` API (see the [API guide](API)).
 - **Libraries** connects and manages every library (see [Library sync](#library-sync)), and **Sync all libraries** syncs the connected ones.
 - **Download my data** exports your shelf, room games, votes, memberships and linked sign-ins as JSON, plus the libraries you've linked, your AI settings and the games you've merged. It never includes a login, token or key. Shelf settings and Room settings export games as CSV or JSON.
 - **Delete my account** is permanent and is blocked while you still own a room (delete it or hand it off first).

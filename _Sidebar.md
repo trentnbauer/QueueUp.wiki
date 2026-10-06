@@ -5,3 +5,4 @@
 - [Configuration](Configuration)
 - [Deployment](Deployment)
 - [Architecture](Architecture)
+- [API guide](API)

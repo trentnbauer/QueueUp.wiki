@@ -10,6 +10,7 @@ This wiki covers the app itself: what it does, how it's put together, and how to
 - **[Getting Started](GettingStarted)** — local development setup, from a fresh clone to a running app
 - **[Configuration](Configuration)** — every environment variable, what it's for, and which ones are required
 - **[Deployment](Deployment)** — running the production Docker stack, including reverse proxy setup
+- **[API guide](API)** — pull your shelf or a room as JSON, and push games in, with an API key
 - **[Architecture](Architecture)** — the monorepo layout, the stack, and a few of the bigger design decisions
 
 ## What QueueUp is (and isn't)
