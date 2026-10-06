@@ -113,6 +113,16 @@ curl -H "Authorization: Bearer $KEY" "$QUEUEUP/api/v1/library/import-playnite/pr
 
 `{ "progress": { "startedAt", "consideredCount", "matched", "unmatched", "errored", "done" } }`. `progress` is `null` if nothing has run. Wait for `done: true`. `matched` counts games added or updated, `unmatched` those sent to Needs matching, `errored` those that failed for another reason (a lookup hiccup) without stopping the rest.
 
+### Fill in My computer
+
+```bash
+curl -X PUT -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"cpu": "AMD Ryzen 5 5600X", "gpu": "NVIDIA GeForce RTX 3060", "ramGb": 16, "os": "Windows 11 Pro"}' \
+  "$QUEUEUP/api/v1/computer-specs"
+```
+
+Takes any of the My computer fields (`cpu`, `gpu`, `ramGb`, `vramGb`, `os`, `storage` as `ssd`/`hdd`/`nvme`, `freeGb`, `display`, `notes`) and **fills only the ones that are still blank**: anything the person typed themselves is never replaced. The answer is `{ "specs": {...}, "filled": ["gpu", "os"] }`, so a script can see what was taken. A read-only key is refused. `GET /api/v1/computer-specs` returns the current specs. The Playnite extension uses this to prefill a person's PC specs.
+
 ## Platforms
 
 `ownedPlatforms` and `platforms` use these ids: `pc`, `xbox_360`, `xbox_one`, `xbox_series`, `ps1`, `ps2`, `ps3`, `ps4`, `ps5`, `psp`, `vita`, `switch`, `switch2`, `quest`, `quest2`, `quest3`, `nes`, `snes`, `n64`, `gamecube`, `wii`, `wii_u`, `gb`, `gbc`, `gba`, `ds`, `n3ds`, `master_system`, `genesis`, `saturn` (the list can grow; unknown ids are ignored).
