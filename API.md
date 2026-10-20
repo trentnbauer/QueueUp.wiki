@@ -6,7 +6,7 @@ Everything else the web app calls (`/api/...`) uses your browser's sign-in cooki
 
 ## 1. Get an API key
 
-**Profile & settings → API keys → Create key.** Give it a label. Optionally:
+**Account & settings → Data & developer → API keys → Create key.** Give it a label. Optionally:
 
 - **Read-only:** the key can only pull (`GET`). Any push is refused with `403`. Use this for dashboards and backups.
 - **Expiry:** 1 to 365 days. Without one the key lasts until you revoke it.
@@ -57,7 +57,7 @@ Same shape, for a room you are a member of (`404` if you are not). The room id i
 
 Each entry is the same game object the web app uses, including: `id`, `title`, `platform`, `genre`, `releaseYear`, `releaseDate`, `coverImageUrl`, `status`, `timeToBeatHours`, `maxCoopPlayers`, `price`, `targetPrice`, `votes`, `myVote`, `voteScore`, `reviews` and ownership details. Treat unknown fields as optional and ignore ones you don't need, since fields are added over time.
 
-`status` is one of `wishlist`, `backlog`, `play_next`, `playing`, `done`, `replay`, `dropped`, `wont_play`. (The web app shows `done` as Beaten.)
+`status` is one of `wishlist`, `preordered`, `backlog`, `play_next`, `playing`, `paused`, `done`, `replay`, `dropped`, `wont_play`. (The web app shows `done` as Beaten.)
 
 ## 4. Push data
 
@@ -166,4 +166,4 @@ print(call("/library/import-playnite/progress"))
 - **Scope.** A key only ever acts as you: your shelf and the rooms you belong to. It cannot touch account settings, admin or other people's data.
 - **Be gentle.** The limits above exist because matching titles calls IGDB, which has its own limits. Prefer one bulk import over many single adds.
 - **Stability.** `/api/v1` is meant to stay compatible, but new fields appear and the web app's own routes (`/api/...` without `v1`) are not covered by that promise.
-- **Revoking.** Delete a key under **Profile & settings → API keys** and it stops working at once.
+- **Revoking.** Delete a key under **Account & settings → Data & developer → API keys** and it stops working at once.

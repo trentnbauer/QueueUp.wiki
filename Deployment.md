@@ -21,6 +21,9 @@ Most self-hosted setups put something in front of this container — a Cloudflar
 - **Session cookies** are marked `Secure` only once TLS is confirmed via `X-Forwarded-Proto` — so sign-in still works whether the proxy talks HTTP or HTTPS to the container, as long as your proxy forwards that header (Cloudflare Tunnel and NGINX Proxy Manager both do this by default).
 - **Rate limiting** buckets requests by client IP — without `TRUST_PROXY`, every request looks like it comes from the proxy's own IP, so all your users would share one rate-limit bucket.
 
+- **WebSockets.** The mini games run over a WebSocket, so the proxy has to pass `Upgrade` requests through. Cloudflare Tunnel, NGINX Proxy Manager (turn on *Websockets Support*) and Traefik do; for plain nginx use `proxy_http_version 1.1;` with `proxy_set_header Upgrade $http_upgrade;` and `proxy_set_header Connection "upgrade";`. The server also checks that the page opening the socket is at `APP_BASE_URL`, so that must be the address people actually use.
+- **One server container.** Mini game lobbies live in the server's memory, so don't run replicas behind a load balancer: people in one lobby must reach the same process. (The compose files run one.)
+
 Only set `TRUST_PROXY=false` if this container is exposed directly with nothing in front of it (those headers are otherwise attacker-controllable). Whichever proxy you use, make sure `APP_BASE_URL` points at your real public HTTPS domain, not `localhost`, and register `https://<your domain>/auth/<provider>/callback` with each sign-in provider (the `*_REDIRECT_URI` variables default to that, so they can stay unset).
 
 ## Built-in Cloudflare Tunnel

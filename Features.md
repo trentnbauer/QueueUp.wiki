@@ -1,35 +1,37 @@
 # Features
 
-This page describes QueueUp **v2** (the redesigned UI that landed on 1 October 2026). Everything from the old UI that still exists is covered here; a few old settings (wheel themes, room icon size, colour palettes) are gone.
+This page describes the current QueueUp. Screenshots are of a demo server with made-up games and people.
 
 ## Layout
 
 QueueUp has a phone layout and a desktop layout.
 
-![A room on desktop: sidebar, queue and the At a glance panel](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-room.png)
+![A room on desktop: the sidebar, the queue with votes, and the Spin button](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-room.png)
 
-- **Desktop:** a sidebar on the left (264px, or collapsed to an 80px icon rail), the main list in the middle, and a 400px panel on the right. With nothing selected the right panel shows **At a glance** (top of the queue, plus a "Can't decide?" shortcut to the picker); clicking a game shows its full detail there instead.
-- **Phone:** a top bar of room tiles, bottom sheets instead of dialogs, and a floating "add game" button.
+- **Desktop:** a sidebar on the left (which can collapse to an icon rail) and the page in the middle. A game opens as a card over the page.
+- **Phone:** a row of tiles across the top to switch between your shelf and your rooms, bottom sheets instead of dialogs, and a floating **Add** button.
 
-The sidebar lists your Personal Shelf first, then your rooms, then the button to create or join a room. Its footer holds Notifications, Friend activity and your profile.
+The sidebar lists your **Personal Shelf**, **Friends** (activity, your friends and requests), **Your stats** (insights, achievements and your year in games) and **Mini games**, then your rooms (which you can re-order) and the button to create or join one. Its footer holds **Account & settings** and the notification bell. Everything about your account, libraries, preferences, notifications, AI and data lives under Account & settings.
 
-<img src="https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/mobile-shelf.png" alt="The Personal Shelf on a phone" width="300" />
+<img src="https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/mobile-room.png" alt="A room on a phone" width="300" /> <img src="https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/mobile-shelf.png" alt="The Personal Shelf on a phone" width="300" />
 
 ## Personal Shelf and rooms
 
-Every user has a private **Personal Shelf**: a backlog only they manage. Its tabs are **Wishlist**, **Backlog**, **Playing** (Playing and Play Next), **Beaten** and **Replay**. A **+** button opens the less-used lists: **Dropped**, **Won't play**, and two lists of titles from a library sync that never became games, **Needs matching** and **Dismissed** (a dismissed title can be restored).
+Every user has a private **Personal Shelf**: a backlog only they manage. Its tabs are **Wishlist**, **Backlog**, **Playing**, **Beaten** and a **More** menu for the less-used lists (such as Dropped and Won't play, and the titles from a library sync that never became games, which wait under **Needs matching** and can be dismissed and restored). The shelf also has a **Journal** and a **History**.
 
-A **room** is a shared backlog for a group. Its tabs are **Queue**, **Playing**, **Beaten** (Beaten and Replay) and **Dropped** (Dropped and Won't play). Both views can be shown as a list or as covers, and can be searched.
+A **room** is a shared backlog for a group. Its pages are **Games**, **Journal**, **People** (the invite, members and roles) and **Recap**, and its games are split into **Queue**, **Playing**, **Beaten** and **Dropped**. Lists can be shown as rows or as covers, and can be searched.
 
-![The Personal Shelf on desktop: Wishlist, Backlog, Playing, Beaten and Replay tabs, with the + button for more lists](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-shelf.png)
+![The Personal Shelf on desktop](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-shelf.png)
 
 - A room can be locked to one platform or left as **Any platform**. The platform scopes game search and what can be added.
 - Rooms are invite-only by default (an invite code or link, which elevated members can regenerate). A Room Master can make a room **public** so anyone can find it under "Browse public rooms" and join without a code.
 - Turning off **Anyone can add games** makes a plain Member's additions into **suggestions** that a Room Master or Moderator approves or declines. This also applies when a Member moves a game into the room from their shelf, which is refused while approval is on.
 - A game can be moved between your shelf and a room, or between rooms you're in. The person moving it becomes its "added by".
-- Each room has its own colour: one of the presets, or any colour from a colour picker or hex field. With the **Room theme** accent (see [Appearance](#appearance)) the room's colour tints that room's view.
+- Each room has its own colour (one of the presets, or any colour from a colour picker or hex field) and a short name of up to four letters for its tile. With the **Room theme** accent (see [Appearance](#appearance)) the room's colour tints that room's view.
 
-![Room settings: invite code, members with roles, adding friends, and room details](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-room-settings.png)
+![Room settings: name, colour, platform and who can add games and invite people](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-room-settings.png)
+
+![A room's People page: the invite code and members with their roles](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-room-people.png)
 
 ## Platforms
 
@@ -45,13 +47,15 @@ Everywhere platforms are listed (pickers, a game's platform line, profiles) they
 - Adding to the shelf asks **I own this** or **Don't own it yet**. For an owned game you pick the platforms you own it on. Nothing is pre-ticked, the platforms IGDB lists the game on come first, and every other platform sits behind **Other platforms**.
 - **Scan a barcode** of a physical game box with your phone's camera (Personal Shelf only; needs `SCANDEX_API_KEY`).
 - **DLC** is linked to its base game. Adding DLC adds the base game too if it's missing, and a game's detail lists its DLC.
+- **Bundles** are one card that stands for several games sold together. Split a bundle (**Bundle?** on its card) and pick the games it holds: they are added next to it and linked back, the bundle card stays on your list and opens to a chooser, and want-to-play votes are copied to the games inside. Marking a bundle Beaten offers to mark its games Beaten too.
+- **Remasters and remakes** are shown as such on a card ("Remaster of ..."), and are remembered so they are not suggested as duplicates.
 - The same game can be on your shelf and in a room, but never twice in the same list.
 
 ## Library sync
 
-Open **Profile & settings → Libraries** (or Add game → Import) to see every way of bringing games in, with what is connected. **Exophase** and **Playnite** are the recommended routes; the direct connections are best effort, and can stop working if a store changes something. Onboarding shows the same choices.
+Open **Account & settings → Libraries** (or Add game → Import) to see every way of bringing games in, with what is connected. **Exophase** and **Playnite** are the recommended routes; the direct connections are best effort, and can stop working if a store changes something. Onboarding shows the same choices.
 
-- **Sync all libraries** (Profile & settings) pulls from every connected library one after another: Steam, PlayStation, Xbox, Exophase and RetroAchievements. One failing doesn't stop the rest. Playnite pushes from your desktop, so it isn't started from here. With nothing connected, the button opens the Libraries dialog.
+- **Sync all libraries** (Account & settings) pulls from every connected library one after another: Steam, PlayStation, Xbox, Exophase and RetroAchievements. One failing doesn't stop the rest. Playnite pushes from your desktop, so it isn't started from here. With nothing connected, the button opens the Libraries dialog.
 - **Sync trophies and achievements** looks for games you've 100%'d but haven't marked Beaten and lists them for you to review. Nothing is marked automatically. Only Steam has achievements to check.
 - New library games count as owned on the platform they came from. Games already on your shelf are left as they are, with one exception: a game on your **Wishlist** that turns up in your library has been bought since, so it moves to **Backlog** and counts as owned. Unreleased pre-orders stay on the Wishlist. Every sync does the same.
 - A title QueueUp can't match to a game goes to **Needs matching** for you to pick the right one. Your pick is remembered for your future syncs only, not anyone else's.
@@ -72,7 +76,7 @@ Each way in:
 - If the game you pick **already has a card** in the same room or shelf (for example a game and its remaster that were both imported), it is marked "Already here" and picking it **merges** the two after a confirmation. Play logs, votes, tags, reviews and notifications move to the card that stays, and the other is deleted. Where both cards have the same vote, tag or review, the staying card's is kept.
 - QueueUp remembers what you merged into what, so a later sync or import of the old game lands on the one you picked instead of bringing the duplicate back.
 - The **Merged** tab (under the **+** filters on your Personal Shelf) lists your merges. **Stop merging** removes a redirect; it doesn't bring the merged card back.
-- **Find duplicates** (Profile & settings, the shelf's "N possible duplicates" button, or the Merged tab) lists the pairs on your shelf that look like the same game by title, with a **Keep this one** button for each card (the earlier release is pre-selected) and **Not duplicates** to dismiss a pair for good. **Scan my shelf** at the top has the AI judge them all in one go and walk you through its suggestions one at a time; nothing is merged until you say yes. While it works the button spins and you can close the dialog: you get a notification when it is done.
+- **Find duplicates** (Account & settings, the shelf's "N possible duplicates" button, or the Merged tab) lists the pairs on your shelf that look like the same game by title, with a **Keep this one** button for each card (the earlier release is pre-selected) and **Not duplicates** to dismiss a pair for good. **Scan my shelf** at the top has the AI judge them all in one go and walk you through its suggestions one at a time; nothing is merged until you say yes. While it works the button spins and you can close the dialog: you get a notification when it is done.
 - **Merges are shared, as numbers.** When you merge two cards on your own shelf, or say two games are not duplicates, QueueUp records that *pair of games* against your account. Other people never see who; they only see a count. When **2 or more other people** have merged the same pair, it shows up in your list as "Merged by N other people" (listed first, with the side they kept pre-selected) and the AI scan suggests it without asking the AI. Pairs several people said are different are skipped the same way.
 - **The AI's answers are shared too.** Each pair the AI judges is saved once (the two games, same or not, which to keep and a one-sentence reason, no person) and reused for anyone for 90 days, so the same pair isn't judged again. If every pair on your shelf is already known, a scan makes no AI request at all and works even with no AI set up. Deleting your account takes your own merges and answers out of the counts. Merges made before this feature aren't counted; the numbers build up from new merges.
 
@@ -90,13 +94,13 @@ Every game in a room gets a five-point "how much do you want to play this" vote:
 
 A game's score is the sum of (vote − 2), so "Sure" is neutral and "Meh" counts against it. The game detail shows each member's vote. Tapping your active vote again clears it.
 
-![Game detail: squad vote, ownership, play after, DLC and status](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-detail.png)
+![A game card: squad vote, status, price history, play after, DLC and more](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-detail.png)
 
 The **vote deck** steps through games you haven't voted on yet, one card at a time, playing the game's trailer in place of its cover when it has one. Rooms show a red dot in the sidebar when you have games left to vote on (or, for Room Masters and Moderators, suggestions to approve).
 
 ## Game status
 
-A game is always in one of eight statuses: **Wishlist**, **Backlog**, **Play Next**, **Playing**, **Beaten**, **Replay**, **Dropped** or **Won't play**. Replay is a beaten game queued to play again. Won't play is for something you've decided to skip without playing it.
+A game is always in one of ten statuses: **Wishlist**, **Preordered** (bought, not out yet), **Backlog**, **Play Next**, **Playing**, **Paused** (on hold, coming back to it), **Beaten**, **Replay**, **Dropped** or **Won't play**. Replay is a beaten game queued to play again. Won't play is for something you've decided to skip without playing it. A game card's status circle is a Play button that moves it on to the next step.
 
 - **Play after:** a game can be set to wait for another game in the same room (Borderlands 1 before 2). Until the first is Beaten, the picker and ranked queue skip the second.
 - **Play journal:** every Playing → Beaten/Dropped stretch is logged with dates (and hours, where playtime is tracked), so a replayed game keeps both playthroughs.
@@ -108,8 +112,6 @@ A game is always in one of eight statuses: **Wishlist**, **Backlog**, **Play Nex
 When you mark a game Beaten you can leave an optional review: art, gameplay, story and sound scores (1–5) and a one-line note. A game you'd already marked Beaten can be reviewed from its detail too. It appears in your friends' activity feed and on your public profile. For a room game it's also posted to the room's Discord "Reviews" event. Reviews are **per person**, so every member of a room keeps their own review of the same game. Reviews written before this change were credited to whoever added the game.
 
 Beaten and Replay games whose achievements synced at 100% get a gold ring and a 🏆 on their cover, in both list and cover layouts.
-
-![A review opened from a profile: overall score, the four category scores and the note](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-review.png)
 
 ## Deciding what to play
 
@@ -124,6 +126,25 @@ Beaten and Replay games whose achievements synced at 100% get a gold ring and a 
 - **Ranked queue** is the same pool in a fixed order by score.
 
 ![The "What are we playing?" picker reel, light mode](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-spin-light.png)
+
+## Mini games
+
+QueueUp has a collection of small live **mini games** that people play together on one screen: everyone in a lobby plays the same game at the same time and can see each other. They are for fun only, and nothing in them changes which game a spin picks. The rules of every game are in [`docs/minigames.md`](https://github.com/trentnbauer/QueueUp/blob/main/docs/minigames.md).
+
+![The Mini games page: the game list with your best in each, a game's high scores and your numbers](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-minigames.png)
+
+- **While a spin waits.** The **Spin** button in a room opens the mini game first, so there is something to play while members arrive. **Vote to spin** takes you on to the spin menu, and when more than half of the people in the mini game have voted, the spin starts. It is also open any time from Room settings.
+- **On your own.** Pick any game on the **Mini games** page, or from Personal Shelf settings, and play it as practice. A practice run is a private lobby of one on the server.
+- **Open lobbies.** Anyone can **open a lobby** from the Mini games page: **public** (everyone on the server sees it and can join), **friends** or **invite code** (join with `XXX-XXX` or a link). It plays a random game after every run, or one you pick, and has an optional 30 second time limit.
+- **Runs and bots.** A run starts after a 3 second countdown; with two or more players the last one in wins, and alone it is a high score. Games that need more people get bots until there are enough. Someone idle for a minute while a spin waits is dropped from the lobby.
+- **High scores.** Every game keeps a list of the best runs (yours, your friends' and everyone's; all time or this week), shown on the Mini games page with your personal best, your rank among friends and the gap to your next friend. A friend beating your high score can notify you (a setting). People you have blocked never show. Only runs the server saw count: solo practice runs on the server itself, and a score from a lobby game that works out each player on their own device is kept off the lists.
+- **Guests.** With guest play on, the sign-in page has a **Play mini-games** button: someone without an account can join a public lobby, or one by invite code, by choosing a display name. Guests are marked **GUEST**. Nothing about them is stored: no account, score, rating or notification, and their name is only remembered in their own browser. A banner invites them to sign up. Guest play is off when `SIGNUP_MODE=invite` or `PRIVATE_INSTANCE=true`.
+
+![A mini game being played in a practice lobby](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-lobby.png)
+
+![The sign-in page with the Play mini-games button](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-login.png)
+
+![The guest Mini games dialog: an invite code and the public lobbies](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-guest-minigames.png)
 
 ## Pricing and ownership
 
@@ -150,12 +171,11 @@ Members can be added directly only from your friends (on a private instance, tha
 - **Profile page** (`/u/<id or custom link>`): currently playing, wishlist, up next, beaten games, achievements, and a **Library** of games you own. Your friends see your activity too.
   - **Beaten** lists 100% games first (with the 🏆), then games with a review, then the rest. Its heading shows **🏆 100% Games: N**. Click a game for its review and scores.
   - **Library** and, for a signed-in friend, **You both own** (games you could play together) open as cover grids with a **search** box.
-- **Public profile** is on by default for new accounts. While it's on, your profile link (with **View** and **Copy link**) sits at the top of Profile & settings. Turn it off, or choose a **custom link** (`/u/your-name`), in Profile & settings → Sharing. You and your friends can always open your profile; strangers only when it's public.
-- **Hide from others:** any shelf game can be hidden from friends, your public profile and Discord member activity. When games with adult content land on your shelf, QueueUp asks whether to hide them.
+- **Public profile** is on by default for new accounts. While it's on, your profile link (with **View** and **Copy link**) sits at the top of Account & settings. Turn it off, or choose a **custom link** (`/u/your-name`), in Account & settings → Sharing. You and your friends can always open your profile; strangers only when it's public.
+- **Hide from others:** any shelf game can be hidden from friends, your public profile and Discord member activity. When games with adult content land on your shelf, QueueUp hides them from the public view by default (a setting), and you can show one again.
+- **Blocking and reporting.** You can **block** someone (blocked people, either way, cannot join each other's lobbies and never show in each other's high scores) and **report** a profile, name, picture or room to the administrators. Blocking is off on a private instance; reporting always works.
 
-![Friend activity: games started and beaten, reviews and achievements](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-activity.png)
-
-![A profile page: currently playing, up next and beaten games](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-profile.png)
+![A profile page: currently playing, wishlist and beaten games](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-profile.png)
 
 ## Notifications and activity
 
@@ -187,8 +207,6 @@ Members can be added directly only from your friends (on a private instance, tha
 
   Posts are best-effort; a broken webhook never blocks anything.
 
-![Room colour picker and the Discord webhook with a switch per event](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-room-discord.png)
-
 ## Trailers
 
 Games with a YouTube trailer on IGDB have a **Watch trailer** button (it opens in a modal) and play the trailer in the vote deck. The player uses YouTube's privacy-enhanced domain.
@@ -203,19 +221,19 @@ Games with a YouTube trailer on IGDB have a **Watch trailer** button (it opens i
 
 ## Appearance
 
-Profile & settings → Appearance:
+Account & settings → Preferences (appearance):
 
 - **Mode:** Dark, Light or Auto (follows your device).
 - **Accent:** **Room theme** (the current room's colour tints the room view's buttons, highlights and background) or **Monochrome** (no room colour). Settings, profiles and other dialogs always keep the default colours.
 - **Covers per row:** the cover grid's density.
 
-![Profile & settings: friends, insights, library sync and appearance](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-settings.png)
+![Account & settings: the Libraries page lists every way of bringing games in](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-settings.png)
 
-![Room theme accent: a blue room tints its buttons and highlights](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-room-theme.png)
+![Your stats: backlog insights, achievements and your year in games](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-stats.png)
 
 ## AI
 
-AI features are optional and always marked as AI (an **AI Picked** tag on anything the AI suggests). They only work once an AI provider is set up, either by the admin for everyone or by you (**Profile & settings → AI**). Nothing is changed without you saying yes.
+AI features are optional and always marked as AI (an **AI Picked** tag on anything the AI suggests). They only work once an AI provider is set up, either by the admin for everyone or by you (**Account & settings → AI**). Nothing is changed without you saying yes.
 
 **What it does**
 - **AI picks** (Add game): opens a card deck like the vote menu, one suggestion at a time with its trailer playing. Tap how much you want to play it to add it with that vote, **Add**, **Skip for now**, or **Don't recommend this again** (remembered for you). It works for your shelf's wishlist and for a room's group.
@@ -235,7 +253,7 @@ AI features are optional and always marked as AI (an **AI Picked** tag on anythi
 
 ## Account and data
 
-- Change your **display name**, **price currency**, **systems owned** (its own pop-up) and linked **sign-in methods** in Profile & settings.
+- Change your **display name**, **price currency**, **systems owned** (its own pop-up) and linked **sign-in methods** in Account & settings.
 - **What's new** lists recent changes grouped by release ("Updated to v1.5.1"), with anything not yet in a release under "Coming in the next update". It opens by itself after an update.
 - **API keys** for the Playnite extension and the `/api/v1` API (see the [API guide](API)).
 - **Libraries** connects and manages every library (see [Library sync](#library-sync)), and **Sync all libraries** syncs the connected ones.
@@ -244,17 +262,21 @@ AI features are optional and always marked as AI (an **AI Picked** tag on anythi
 
 ## Sign-in
 
-Google, Discord, Steam, or any OIDC provider (Authelia, Keycloak, Authentik, …). Each one that's configured gets a button, and a signed-in user can link more of them to the same account. See [Configuration](Configuration#sign-in-methods).
+Google, Discord, Steam, Xbox, or any OIDC provider (Authelia, Keycloak, Authentik, …). Each one that's configured gets a button, and a signed-in user can link more of them to the same account. See [Configuration](Configuration#sign-in-methods).
 
 An optional **Cloudflare Turnstile** captcha can guard the sign-in page. Most visitors pass it invisibly; anyone Cloudflare wants to check gets its "Verify you are human" box. See [Configuration](Configuration#sign-in-captcha-cloudflare-turnstile).
+
+**Who can join.** By default anyone who can sign in can create an account. `SIGNUP_MODE=invite` makes new accounts invite-only (a room invite code or an administrator-made site invite), and `PRIVATE_INSTANCE=true` makes everyone a friend of everyone else for a server shared by one group. A server can show **Terms of use** and **Privacy** pages and ask people to accept the terms first (see [Configuration](Configuration#terms-privacy-and-analytics)).
 
 ## Administration
 
 Admins (see `ADMIN_EMAILS` in [Configuration](Configuration#administration)) get an **Administrator settings** page:
 
-- Integration keys (gg.deals, IGDB, ScanDex, Turnstile, the Xbox app and the AI provider), showing whether each comes from `.env` or the database. A **test** button checks the server-wide AI settings.
+- Integration keys (gg.deals, IGDB, ScanDex, Turnstile, the Xbox app, email, analytics and the AI provider), showing whether each comes from `.env` or the database. A **test** button checks the server-wide AI settings.
 - **Cloudflare Tunnel:** the tunnel token and live status: connected (with its connection count), connecting, retrying with the last error, or not installed. See [Deployment](Deployment#built-in-cloudflare-tunnel).
-- Users: promote, demote or remove.
+- Users: promote, demote or remove. There are two tiers: **Administrators** and **Super administrators**, who can also delete people and rooms, change roles and manage integration keys and backups (`ADMIN_EMAILS` makes someone a Super administrator).
+- **Moderation:** user reports (ban and unban with a reason, force a name change, reset a picture, profile link, room name or review note), the lists of **banned words** and **blocked names**, and people's requests to be unbanned.
+- **Site invites** for an invite-only server, and **resetting the mini game high scores**.
 - Rooms: delete any room.
 - **Backups:** nightly by default; change the schedule and how many to keep, back up now, download, delete, restore, or import a backup from another server (see [Configuration](Configuration#backups)).
 - An audit log of admin actions.

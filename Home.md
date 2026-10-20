@@ -6,10 +6,10 @@ This wiki covers the app itself: what it does, how it's put together, and how to
 
 ## Pages
 
-- **[Features](Features)** — the v2 layout, Personal Shelf and rooms, voting, the picker reel, friends and profiles, pricing, library sync (Steam, Playnite, Exophase, PlayStation and Xbox), room roles, notifications, and everything else the app does today
+- **[Features](Features)** — the layout, Personal Shelf and rooms, voting, the picker reel, mini games, friends and profiles, pricing, library sync (Steam, Playnite, Exophase, PlayStation, Xbox and more), room roles, notifications, AI, moderation and everything else the app does today
 - **[Getting Started](GettingStarted)** — local development setup, from a fresh clone to a running app
 - **[Configuration](Configuration)** — every environment variable, what it's for, and which ones are required
-- **[Deployment](Deployment)** — running the production Docker stack, including reverse proxy setup
+- **[Deployment](Deployment)** — running the production Docker stack, including reverse proxy setup (and what mini games need from one)
 - **[API guide](API)** — pull your shelf or a room as JSON, and push games in, with an API key
 - **[Architecture](Architecture)** — the monorepo layout, the stack, and a few of the bigger design decisions
 
@@ -21,4 +21,6 @@ It's deliberately **not** a chat app, a social network, a game library manager, 
 
 ## Status
 
-This is an actively developed, self-hosted app (Node/TypeScript, Postgres, Redis). The v2 UI shipped on 1 October 2026 along with a lot of changes in the same week, and the README currently warns that **data may be wiped** while things settle, so keep backups (see [Configuration](Configuration#backups)). See [Architecture](Architecture) for the stack and [Deployment](Deployment) for running it yourself.
+This is an actively developed, self-hosted app (Node/TypeScript, Postgres, Redis) and it changes quickly, so keep backups (the app takes one every night by default, see [Configuration](Configuration#backups)) and read the in-app **What's new** after an update. See [Architecture](Architecture) for the stack and [Deployment](Deployment) for running it yourself.
+
+![A room on desktop](https://raw.githubusercontent.com/trentnbauer/QueueUp/main/docs/screenshots/desktop-room.png)

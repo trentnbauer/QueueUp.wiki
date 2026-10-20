@@ -23,6 +23,7 @@ Copy one to `.env` and fill it in. A test in the repo fails if a setting the ser
 | `SESSION_SECRET` | — | Random string of **at least 32 characters** signing session cookies (e.g. `openssl rand -hex 32`). Don't leave the placeholder |
 | `TRUST_PROXY` | `true` | Whether to trust `X-Forwarded-For`/`X-Forwarded-Proto` from a reverse proxy in front of the container. See [Deployment](Deployment) for why this matters. Accepts `true`/`false`, a trusted hop count, or an IP/CIDR (comma-separated) to lock it to a known proxy |
 | `PRIVATE_INSTANCE` | `false` | Set to `true` for a server used by one group who all know each other: everyone counts as everyone's friend (friends list, activity feed, profiles, "add friends to a room"), and friend codes and requests are hidden. Nothing is written to the database, so turning it off again restores real friendships as they were. Hidden games stay hidden either way |
+| `ALLOW_INSECURE_SESSION_COOKIE` | `false` | In production with an `https` `APP_BASE_URL` the sign-in cookie is always marked `Secure`. If your proxy doesn't tell QueueUp the request was `https`, sign-in fails rather than issue a cookie that could travel over plain HTTP: fix the proxy (`X-Forwarded-Proto`) or `TRUST_PROXY`. Set this to `true` only to deliberately keep a non-Secure cookie |
 | `LOG_LEVEL` | `info` | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent` |
 | `LOG_REQUESTS` | `false` | Requests aren't logged one by one: only rate-limited (429) and slow (2s+) ones, plus errors. Set `true` to log every request while debugging |
 | `ALLOW_DESTRUCTIVE_SCHEMA_PUSH` | unset | Container start runs `prisma db push` to sync the schema; a change `prisma db push` can't apply non-destructively (e.g. it can't tell a column rename from a drop+add) makes the container refuse to start rather than risk silent data loss. Set to `true` for exactly the one boot where you've reviewed the change and want it applied, then unset it again |
@@ -37,9 +38,19 @@ Configure one or more — the login screen shows a button for each one that's fu
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` | OAuth client from [console.cloud.google.com](https://console.cloud.google.com/) → APIs & Services → Credentials |
 | `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` / `DISCORD_REDIRECT_URI` | Application from [discord.com/developers/applications](https://discord.com/developers/applications) → OAuth2 |
 | `STEAM_API_KEY` / `STEAM_REDIRECT_URI` | Key from [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) - Steam uses OpenID 2.0, not OAuth2, so there's no client id/secret. Steam accounts have no email; users signing in with Steam get a placeholder one. The same key powers Steam library/wishlist sync, achievements and playtime tracking |
+| `XBOX_SIGN_IN` | Set to `true` to also offer **Sign in with Xbox**, using the same Microsoft app as the Xbox library sync. It needs `XBOX_CLIENT_ID` in the env file and a redirect URI of `<APP_BASE_URL>/auth/xbox/callback` added to the app registration (Authentication → Add a platform → "Mobile and desktop applications", or "Web" with `XBOX_CLIENT_SECRET`). Xbox gives no email address |
+| `XBOX_CLIENT_SECRET` / `XBOX_REDIRECT_URI` | Only for a "Web" platform registration (leave the secret blank for a public client); the redirect defaults to `<APP_BASE_URL>/auth/xbox/callback` |
 | `DEV_FAKE_AUTH` | `false` in any real deployment. When `true`, every request is signed in as a hardcoded dev user and **everyone is treated as admin** - never enable this outside local development. The production image refuses to start with it on |
 
 Each method's `*_REDIRECT_URI` must exactly match what's registered with that provider. In production you can leave them unset: each defaults to `${APP_BASE_URL}/auth/<provider>/callback` (e.g. `https://queueup.example.com/auth/discord/callback`), which is what you register with the provider. Only set one explicitly when the API isn't served from `APP_BASE_URL`'s origin - local development's split ports (`localhost:5173` for the web app, `localhost:3000` for the API) are the usual case, which is why `.env.example` fills them in with `localhost:3000`.
+
+## Who can sign up
+
+| Variable | Default | Notes |
+|---|---|---|
+| `SIGNUP_MODE` | `open` | `open`: anyone who can sign in can create an account. `invite`: only someone with a room invite code or an administrator-made site invite (managed on the Administrator page); existing accounts and `ADMIN_EMAILS` still sign in. Guest mini games are off in `invite` mode |
+
+`PRIVATE_INSTANCE=true` (see Core) also turns guest mini games off.
 
 ## Administration
 
@@ -103,6 +114,7 @@ Optional. This is the connection the AI features use to talk to a language model
 | `AI_ALLOW_USER_SETTINGS` | `true` | Whether people can set their own provider and key |
 | `AI_ALLOW_USER_BASE_URL` | `false` | Whether a person's own settings may name a custom address (needed for `ollama` / `openai_compatible`). See the note below |
 | `AI_ALLOW_PRIVATE_BASE_URL` | `false` | With custom addresses allowed, whether a person's address may point at a private, loopback or link-local address (your LAN, the Docker host, cloud metadata). Off: a custom address must resolve to a public address, checked before every request. Turn on only if people legitimately run Ollama on the LAN; the provider's error text is then hidden from them |
+| `AI_SERVER_ACCESS` | `everyone` | Who may use the **server's own** AI key: `everyone`, or `entitled` (only administrators and people an administrator switches on under Administrator settings → Users). People using their own provider are never affected. Anything other than `everyone` counts as `entitled` |
 | `AI_SERVER_DAILY_LIMIT` | `50` | Most requests one person (not an admin) can make a day on the **server's own** AI; people with their own provider are not limited. `0` = no limit |
 | `AI_MAX_CONCURRENT_REQUESTS` | `0` | Most AI requests the server runs at once; more wait their turn and show as queued in the notifications. `0` = no limit. Set `1` for a single local model (Ollama on one GPU), which handles requests one at a time anyway: waiting in QueueUp stops a queued request using up its 60 second timeout in Ollama's line |
 
@@ -113,13 +125,23 @@ Optional. This is the connection the AI features use to talk to a language model
 - **Why `AI_ALLOW_USER_BASE_URL` is off by default:** the server makes the request, so a custom address lets a user point it at anything the server can reach, such as other machines on your network. With it off, personal settings can only use Anthropic, OpenAI or Gemini at their standard addresses. Turn it on only for a server you trust. The server-wide `AI_BASE_URL` has no such limit, since only an admin sets it.
 - **Ollama in Docker:** `localhost` inside the container is the container itself. If Ollama runs on the Docker host, use `AI_BASE_URL=http://host.docker.internal:11434/v1`. On Linux, `host.docker.internal` also needs `extra_hosts: ["host.docker.internal:host-gateway"]` on the `app` service (or use the host's LAN address instead).
 
+## Terms, privacy and analytics
+
+| Variable | Notes |
+|---|---|
+| `LEGAL_CONTACT` | An email address or a URL shown on the Terms (`/terms`) and Privacy (`/privacy`) pages |
+| `TERMS_FILE` / `PRIVACY_FILE` | Paths to Markdown files (headings with `#`, lists with `-`, `**bold**`, `[text](https://link)`) that replace the default text of each page. Mount them into the container. The default templates describe what QueueUp does; they are a starting point, **not legal advice**, so read and adjust them for your server |
+| `REQUIRE_TERMS_ACCEPTANCE` | `true` makes everyone accept the terms on first sign-in, and again when they change |
+| `TERMS_VERSION` | Which version people have accepted: this value if set, otherwise a hash of `TERMS_FILE`, otherwise `default` (the built-in text: set `TERMS_VERSION` to ask again after you change it) |
+| `GA_MEASUREMENT_ID` | A GA4 measurement ID (`G-XXXXXXXXXX`). Blank means no analytics and nothing from Google is loaded. Each person is asked to opt in (during setup and in Settings), nothing is sent for anyone who hasn't, and page views have ids and invite or friend codes stripped out. Can also be set under Administrator settings → Integrations |
+
 ## Sign-in captcha (Cloudflare Turnstile)
 
 | Variable | Notes |
 |---|---|
 | `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | From a free widget at [Cloudflare → Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile). Set **both** to turn the captcha on; leave both blank for none. Add your QueueUp hostname to the widget's allowed hostnames |
 
-With the captcha on, the sign-in buttons wait for Turnstile, and the server verifies the token with Cloudflare (with the visitor's IP) before any sign-in starts. Most visitors never see a challenge. A missing or rejected token, or Cloudflare being unreachable, is refused and sends the visitor back to the sign-in page with a message. Linking another sign-in method while already signed in, the `/api/v1` API keys and `DEV_FAKE_AUTH` aren't affected.
+With the captcha on, a guest joining a mini game lobby also needs a solved token. The sign-in buttons wait for Turnstile, and the server verifies the token with Cloudflare (with the visitor's IP) before any sign-in starts. Most visitors never see a challenge. A missing or rejected token, or Cloudflare being unreachable, is refused and sends the visitor back to the sign-in page with a message. Linking another sign-in method while already signed in, the `/api/v1` API keys and `DEV_FAKE_AUTH` aren't affected.
 
 ## Cloudflare Tunnel
 
@@ -136,7 +158,7 @@ With the captcha on, the sign-in buttons wait for Turnstile, and the server veri
 
 ## Backups
 
-QueueUp backs up its own database - no extra container or `pg_dump` needed. It's **on by default**: a backup every night at **03:00 server time**, keeping the latest **14**. Everything about it except the folder is set in the app, under **Profile & settings → Administrator settings → Backups**:
+QueueUp backs up its own database - no extra container or `pg_dump` needed. It's **on by default**: a backup every night at **03:00 server time**, keeping the latest **14**. Everything about it except the folder is set in the app, under **Account & settings → Administrator settings → Backups**:
 
 - turn it on or off, change the schedule (a cron expression such as `0 3 * * *`, with presets), and change how many to keep - changes apply within a minute, no restart
 - **Back up now**, download or delete a backup
